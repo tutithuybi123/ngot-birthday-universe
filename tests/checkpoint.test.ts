@@ -41,3 +41,33 @@ it('restores interrupted leaf placement as selected and requires a fresh placeme
   expect(restored.animation).toBeNull();
   expect(reduceGame(restored, { type: 'primary' }).animation?.kind).toBe('placeLeaf');
 });
+
+it('restarts an uncommitted excavation after reload but preserves its committed reveal', () => {
+  let state = createInitialState();
+  for (let turn = 0; turn < 80 && state.animation?.kind !== 'dig'; turn += 1) {
+    if (state.animation) state = reduceGame(state, { type: 'animationDone', token: state.animation.token });
+    else if (state.phase === 'dialogue') state = reduceGame(state, { type: 'skipDialogue' });
+    else state = reduceGame(state, { type: 'primary' });
+  }
+  expect(state.animation?.kind).toBe('dig');
+  const interruptedToken = state.animation!.token;
+  const restored = decodeCheckpoint(encodeCheckpoint(state))!;
+  expect(restored.scene).toBe('dig');
+  expect(restored.phase).toBe('ready');
+  expect(restored.leaf).toBe('crossed');
+  expect(restored.cakeRevealed).toBe(false);
+  expect(restored.animation).toBeNull();
+  const restarted = reduceGame(restored, { type: 'primary' });
+  expect(restarted.animation?.kind).toBe('dig');
+  expect(restarted.animation!.token).toBeGreaterThan(interruptedToken);
+  expect(reduceGame(restarted, { type: 'animationDone', token: interruptedToken })).toBe(restarted);
+  const revealed = reduceGame(restarted, { type: 'animationDone', token: restarted.animation!.token });
+  const revealedDialogue = reduceGame(revealed, { type: 'next' });
+  const revealedRestore = decodeCheckpoint(encodeCheckpoint(revealedDialogue))!;
+  expect(revealedRestore.scene).toBe('dig');
+  expect(revealedRestore.cakeRevealed).toBe(true);
+  expect(revealedRestore.phase).toBe('dialogue');
+  expect(revealedRestore.dialogueIndex).toBe(1);
+  expect(revealedRestore.animation).toBeNull();
+  expect(reduceGame(revealedRestore, { type: 'primary' })).toBe(revealedRestore);
+});

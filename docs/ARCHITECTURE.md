@@ -45,11 +45,13 @@ Pause giữ beat đang chạy, renderer ngừng tăng thời gian. Rời tab, po
 
 LocalStorage key `ngot-birthday-v1`. Snapshot ổn định lưu lựa chọn âm thanh/chuyển động, scene, thoại và semantic flags. Animation đang chạy được encode về mốc ổn định: travel về đầu cảnh đích; enter/placeLeaf/cross/dig/celebrate về điểm bắt đầu beat chưa commit. Placement đang chạy về selected/ready và yêu cầu đặt lại, không được khôi phục thành cầu đã đặt. Reload không lưu frame hay tự cấp lại phần thưởng. Dữ liệu lỗi hoặc mâu thuẫn bị loại, ứng dụng về orbit. Storage bị chặn không làm mất đường chơi hoặc đọc thư.
 
+Theo điều chỉnh acceptance STATE-03 của Manager, dig là một giao dịch atomic khoảng 5 giây. Không lưu riêng đoạn đào, phủi và mở: reload trước commit reveal về dig/ready, cakeRevealed=false, leaf=crossed; primary khởi động lại toàn bộ dig bằng token mới. Reveal đã commit và dòng thoại giữ nguyên sau reload. Pause trong cùng phiên giữ elapsed trong renderer, khác với checkpoint trên reload. Đây là giới hạn đã chấp nhận, thay thế lời hứa persistence từng beat con ở thiết kế ban đầu.
+
 ## Render và tài nguyên
 
 Sphere mở đầu và landscape là hai cây scene riêng, không ghép hành trình lên mặt cầu. Ba PNG chính thức được crop bỏ tên ở runtime (247×273, 247×277, 247×357); không phải sprite sheet đi bộ. World hiện giới hạn DPR 1.6 và delta 0.05 s. Đây là cấu hình, chưa chứng minh FPS trên iPhone.
 
-Worker world đang bổ sung back texture bằng code và kiểm tra choreography ở `tests/choreography.test.ts`. Các hướng nhìn mới và động tác cần được xem trên bản render; việc có file test chưa xác nhận test đó đã chạy hoặc back art đã được duyệt. Front-view PNG đã chấp nhận không tự cấp approval cho hình vẽ lưng mới.
+Back texture được dựng bằng code; choreography có kiểm tra tại `tests/choreography.test.ts`. Bộ kiểm tra hiện tại có 27 ca, gồm recovery với renderer/asset giả lập. Manager đã quan sát các nhịp quay lưng, qua cầu và đào trên trình duyệt; kết quả chi tiết và giới hạn ở `docs/VERIFICATION.md`. Geometry hoặc orchestration pass không chứng minh GPU recovery hay độ tự nhiên trên iPhone. Front-view PNG đã chấp nhận không tự cấp approval cho hình vẽ lưng mới.
 
 Nunito Việt/Latin đóng gói từ `@fontsource/nunito`. Không tải nhạc; mặc định sound OFF. Nút thư có tại menu, portrait, loading, fallback và pause. Khi tạo world thất bại hoặc quá thời gian chờ, shell có đọc thư/retry; context loss cũng có màn phục hồi.
 

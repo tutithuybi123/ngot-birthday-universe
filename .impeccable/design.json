@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-22T21:15:40.2780072+07:00",
+  "generatedAt": "2026-10-22T23:48:54.8595810+07:00",
   "title": "Design System: Ngọt Birthday Adventure",
   "extensions": {
     "shadows": [
@@ -36,7 +36,45 @@
         "name": "wide-desktop",
         "value": "min-width: 1200px"
       }
-    ]
+    ],
+    "typographyMeta": {
+      "gate-title": {
+        "purpose": "Portrait, fallback and resume messages.",
+        "displayName": "Gate title"
+      },
+      "speaker-label": {
+        "purpose": "Name above full dialogue.",
+        "displayName": "Speaker label"
+      },
+      "dialogue-short": {
+        "purpose": "Readable dialogue below 500px viewport height.",
+        "displayName": "Short landscape dialogue"
+      },
+      "letter-title-short": {
+        "purpose": "Birthday letter heading under height constraint.",
+        "displayName": "Short landscape letter title"
+      },
+      "menu-title-short": {
+        "purpose": "Menu heading under height constraint.",
+        "displayName": "Short landscape menu title"
+      },
+      "scene-label": {
+        "purpose": "Compact title on scene paper.",
+        "displayName": "Scene label"
+      },
+      "speaker-short": {
+        "purpose": "Small speaker and hint labels.",
+        "displayName": "Short landscape speaker"
+      },
+      "action-short": {
+        "purpose": "Compact primary action.",
+        "displayName": "Short landscape action"
+      },
+      "menu-title": {
+        "purpose": "Rest menu heading.",
+        "displayName": "Menu title"
+      }
+    }
   },
   "components": [],
   "narrative": {

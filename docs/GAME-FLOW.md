@@ -61,13 +61,14 @@ Chuyển động chính dùng easing vào nhẹ, dừng êm; nhân vật đi the
 - Điện thoại dọc hiện màn nhắc xoay máy, giữ nguyên scene và tiến trình; không khóa hướng bằng quyền hệ thống. PC giữ cửa sổ bình thường và dùng chuột tương ứng với chạm.
 - Nút menu có âm lượng, giảm chuyển động, xem lại lời chúc và tiếp tục. Tắt âm thanh không chặn câu chuyện.
 - Rời tab, cuộc gọi hoặc xoay máy giữa cảnh chỉ dừng animation và giữ đúng scene, dòng thoại và beat có nghĩa; trở về không tự đọc thêm dòng thoại hay kích hoạt vật thể.
-- Checkpoint lưu scene và beat có nghĩa đã hoàn tất, không lưu khung hình animation. Khi tải lại, mở cảnh/beat ổn định gần nhất, giữ lựa chọn âm thanh và giảm chuyển động. Ở lá và cutscene đào, khi Ngọt quay lại, nút **Tiếp tục** phát lại duy nhất beat con chưa hoàn tất từ đầu; beat đã commit không phát lại, cue và phần thưởng cũng không nhân đôi.
+- Checkpoint lưu scene và mốc có nghĩa đã hoàn tất, không lưu khung hình animation. Khi tải lại, mở mốc ổn định gần nhất, giữ lựa chọn âm thanh và giảm chuyển động. Đặt lá chưa hoàn tất trở lại trạng thái đã chọn lá; đặt lá hoặc qua cầu đã commit vẫn được giữ.
+- **Điều chỉnh acceptance STATE-03:** cutscene đào hiện là một nhịp atomic khoảng 5 giây, không có checkpoint riêng cho đào/phủi/mở. Reload trước reveal trở lại dig chưa mở hộp; Ngọt chạm **Đào cùng nhau** để phát lại toàn bộ nhịp chưa commit từ đầu. Reveal đã commit giữ nguyên bánh và dòng thoại hiện tại, không đào lại. Đây là thay đổi rõ so với yêu cầu lưu từng beat con trước đó, không phải khả năng đã có trong mã. Pause do đổi hướng/rời tab trong cùng phiên vẫn giữ tiến độ animation; reload không giữ frame hoặc các beat con đào.
 - Từ mọi scene, kể cả màn nhắc xoay máy và khi bỏ qua diễn hoạt, mục **Đọc lời chúc** luôn mở được thư sinh nhật. Khi chơi lại, bắt đầu lại ở rừng; có lựa chọn riêng để xem lại quả cầu trước đó.
 - Không có trạng thái thua. Chạm nhầm dấu hoặc vùng gần lá chỉ tạo phản hồi nhẹ; vật cần thiết vẫn ở vị trí dễ thấy. Có thể quay lại thử, và luôn có cách chạm thay cho drag.
 
 ## Chủ sở hữu trạng thái
 
-Một luồng truyện quyết định `currentScene`, dòng thoại, điểm tương tác đang mở và beat con đang chạy. Cảnh 3D vẽ trạng thái ấy và gửi lại các sự kiện đơn giản (tap, select, drag-complete, animation-complete, pause/resume); camera không tự đánh dấu tiến trình. Mục tiêu là không để thoại, camera và nhiệm vụ mỗi nơi có một trạng thái cảnh riêng.
+Một luồng truyện quyết định scene, dòng thoại, điểm tương tác đang mở và animation token đang chạy. Cảnh 3D vẽ trạng thái ấy và gửi lại các sự kiện đơn giản (tap, select, animation-complete, pause/resume); camera không tự đánh dấu tiến trình. Timeline trong nhịp đào thuộc renderer, chưa có persistence riêng cho từng đoạn đào/phủi/mở. Mục tiêu là không để thoại, camera và nhiệm vụ mỗi nơi có một trạng thái cảnh riêng.
 
 Các cổng đi tiếp: `orbit → forest → trail → waterfall → cottage → dig → picnic → freeplay`. Checkpoint giữ scene hiện tại và semantic beat, không giữ đúng frame. `freeplay` là điểm dừng an toàn: chơi lại chuyến đi từ `forest`, xem lại `orbit` tùy chọn, hoặc đọc thư sinh nhật. Thư cũng có lối mở trực tiếp ở mọi cảnh, kể cả portrait/fallback UI; không khóa sau mini-game, không đưa quà riêng khác vào để mở khóa.
 

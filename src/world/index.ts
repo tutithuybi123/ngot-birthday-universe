@@ -45,12 +45,14 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
     if(!beat||beat.cue===key)return;beat.cue=key;present({token:beat.token,text,speaker,scene:displayed});
   }
   function update(next:Readonly<GameState>):void {
-    const previous=state;state=next;if(previous&&next.paused)return;
+    const previous=state,rehydrating=previous===null;state=next;if(previous&&next.paused)return;
+    if(rehydrating){show(next.animation?.kind==='enter'?'orbit':next.scene);renderPose();}
     if(next.animation&&next.animation.token!==beat?.token&&!finished.has(next.animation.token)){
-      beat={...next.animation,elapsed:0,duration:(next.reducedMotion?reducedDurations:durations)[next.animation.kind],from:displayed,departure:cast.map(actor=>[actor.root.position.x,actor.root.position.y,actor.root.position.z]),cue:''};
+      const duration=(next.reducedMotion?reducedDurations:durations)[next.animation.kind];
+      beat={...next.animation,elapsed:rehydrating&&next.animation.kind==='travel'?duration*0.5:0,duration,from:displayed,departure:cast.map(actor=>[actor.root.position.x,actor.root.position.y,actor.root.position.z]),cue:''};
     }
     if(!next.animation){beat=null;if(next.scene!==displayed){show(next.scene);curtain.visible=false;}if(previous?.scene!==next.scene)toys.clear();}
-    if(!next.paused)renderPose();
+    if(!next.paused||rehydrating)renderPose();
   }
   function renderPose():void {
     if(!state)return;

@@ -1,29 +1,72 @@
 # Kiểm chứng và giới hạn
 
-Cập nhật 22/10/2026 cho game tám cảnh đã được duyệt. Phân biệt kết quả lệnh đã chạy và journey trình duyệt cần evidence riêng.
+Cập nhật 23/10/2026 cho game tám cảnh đã được duyệt. Kết quả canonical hiện tại được đối chiếu trực tiếp với receipt và log; journey trình duyệt cuối cùng có evidence riêng do Manager bổ sung.
 
-## Kết quả worker đã chạy
+## Kết quả canonical mới nhất
 
-| Lệnh | Exit | Evidence quan sát |
+Receipt: `.git/harness-ci/result.json`, `ok: true`, `failure: null`, head `21bbc39234927431c416b22d71eec00126e6f0b1`, base `67c9a530c46ce9cc828aeac7358707a455fd61dd`. Cả năm stage exit 0; thời gian ghi trong receipt là 12.794 giây. Receipt chứa hash từng input và log; kết quả thuộc snapshot đó, không tự bao phủ thay đổi sau lượt chạy.
+
+| Stage / lệnh | Exit | Evidence |
 | --- | --- | --- |
-| `npm install` | 0 | 46 package, audit 0 vulnerabilities |
-| `rtk bypass npm test` | 0 | 2 file, 10 test pass: leaf gate, travel lock, stale/duplicate token/replay, dig skip reveal, pause, đủ tuyến tới freeplay, checkpoint hợp lệ/lỗi/mâu thuẫn và interrupted enter |
-| `rtk bypass npm run lint` | 0 | TypeScript `tsc --noEmit` |
-| `rtk bypass npm run build` | 0 | `dist/index.html`, JS/CSS và Nunito self-host; JS khoảng 613 kB trước gzip, cảnh báo chunk >500 kB |
+| `comment-lint` / guard diff theo base | 0 | `.git/harness-ci/0.log` |
+| `worktree-lint` / guard worktree | 0 | `.git/harness-ci/1.log` |
+| `npm run lint` | 0 | `.git/harness-ci/2.log`; TypeScript `tsc --noEmit` |
+| `npm run test` | 0 | `.git/harness-ci/3.log`; 4 file, 27 test pass |
+| `npm run build` | 0 | `.git/harness-ci/4.log`; 28 module, `dist/index.html`, JS/CSS và Nunito self-host |
 
-Test travel lock và checkpoint mâu thuẫn được quan sát fail trước khi sửa, sau đó pass. Lần test đầu fail do story module chưa tồn tại; lần build đầu fail do world adapter chưa tích hợp. `npm run lint` ban đầu bị RTK trả output lỗi parse ESLint; bypass cho kết quả TypeScript thật. Đây không phải browser/runtime proof. Số package/chunk là snapshot lượt chạy, có thể đổi khi Manager tích hợp sửa tiếp.
+Build snapshot: JS 622.44 kB, gzip 161.14 kB; Vite vẫn cảnh báo chunk lớn hơn 500 kB. Đây là số kích thước build, chưa phải mức tải hoặc hiệu năng đo trên iPhone.
 
-Trong vòng sửa causal story/caption tiếp theo, worker chạy `rtk bypass npm test` exit 0 với 12 test. Hai ca mới kiểm tra một xác nhận cottage nối vào excavation và cue chỉ hợp lệ trong token đang chạy (giữ qua pause, từ chối sau kết thúc/replay); đã quan sát fail trước implementation. Sau khi world callback tích hợp, `rtk bypass npm run lint` và `rtk bypass npm run build` cũng exit 0; build snapshot này có JS 618.62 kB, gzip 159.78 kB. Journey/choreography vẫn cần Manager xem chuyển động thật trên cùng revision.
+## Phạm vi 27 test
 
-Vòng sửa đặt lá: `rtk bypass npm test` exit 0, 14 progression/checkpoint test pass. Đã quan sát 3 failure trước sửa vì leaf lập tức thành `placed`. Nay cả raycast `leafPlace` và primary tạo `placeLeaf` giữ selected, từ chối crossing/next/skip/token cũ, commit placed chỉ khi token đúng kết thúc; checkpoint giữa placement trở lại selected. `rtk bypass npm run lint` và `rtk bypass npm run build` exit 0; JS snapshot 620.32 kB, gzip 160.25 kB. Đây là snapshot trước các thay đổi back-view/code choreography tiếp theo.
+- 9 progression: đúng thứ tự truyện, travel lock, một xác nhận nối tới dig, cue đúng token, leaf-placement gate, stale/duplicate token, dig skip reveal, pause và tuyến tới freeplay.
+- 6 checkpoint: dữ liệu lỗi/mâu thuẫn bị loại, preferences, interrupted entry/placement, uncommitted dig phát lại bằng token mới và reveal/dòng thoại đã commit giữ qua reload.
+- 5 choreography: vị trí nghỉ tránh đạo cụ, khoảng cách nhân vật, đường qua cầu, quay tại hai đầu, các ca invalid bị từ chối và bánh/nắp hộp đạt vị trí ổn định trước completion.
+- 7 world recovery: placeLeaf/cross/dig/celebrate sau context loss và tạo world mới, frozen pose khi pause, đúng surface/caption và một completion sau resume; travel recovery, entry orbit→forest và thứ tự render khăn picnic so với nhân vật/bóng/bánh.
 
-World hiện có `src/world/choreography.ts`, `tests/choreography.test.ts` và back texture sinh bằng code đang được sửa. Chưa ghi nhận kết quả chạy các ca mới trong tài liệu này. Cần test thực và video đúng revision cho quay lưng/đi qua cầu/đáp chân/tin–cake placement, không suy pass từ sự tồn tại file hoặc kết quả 14 test story ở trên.
+World recovery chạy renderer, canvas, ảnh và DOM giả lập; dùng object graph Three.js thật để kiểm tra orchestration. Đây là bằng chứng cấu trúc, trạng thái và luồng callback, không xác nhận driver WebGL/context recovery thật, ảnh tải được trên iPhone, raycast bằng tay hay chất lượng chuyển động. Choreography kiểm tra dữ liệu hình học, không chứng minh back-view đẹp hoặc động tác tự nhiên.
 
-## Trạng thái chưa xác nhận
+## Live drive của Manager — 23/10/2026
 
-Người dùng vừa báo nhiều lỗi logic và animation thiếu tự nhiên. Choreography và thoại dẫn dắt đang được sửa; mọi journey cần chạy lại trên revision sau sửa. Các kết quả worker ở trên chỉ thuộc snapshot trước vòng này.
+Manager đã chơi bản production `dist` tại `http://localhost:5173/`, viewport 844×390 với coarse pointer trên trình duyệt desktop. Đây là journey thực qua các control công khai; phạm vi quan sát cụ thể như sau, không phải toàn bộ matrix phía dưới.
 
-Không dùng kiểm tra mock cũ để chứng minh game mới. Worker chưa chạy journey trình duyệt mới hoặc iPhone thật. Art/motion cần duyệt qua render; ảnh still không chứng minh walk animation. Netlify chưa có URL/live deployment được báo xác nhận. Không có FPS, tuổi máy iPhone tối thiểu hoặc mức tải thực tế được đo.
+| Hành trình | Quan sát được |
+| --- | --- |
+| Replay orbit → forest → trail → waterfall → cottage → dig | Entry/travel hiển thị theo thứ tự; đã lấy mẫu khung hình trong chuyển cảnh |
+| Đặt lá | Nút bị disable trong lúc lá di chuyển; chỉ đổi thành Qua thôi sau placement hoàn tất |
+| Qua cầu | Các bạn quay lưng trước khi đi, lần lượt đi qua cầu sang bờ xa rồi chuyển tới cottage |
+| Đào một lần xác nhận | Nhịp nối tới hộp kín, caption phủi hộp, nâng/giữ bánh; reveal cuối ổn định |
+| Picnic → thổi nến → freeplay | Nút thổi nến hoạt động, không yêu cầu microphone; sau đó vào được freeplay |
+| Toy và thư | Đã gọi tất cả nút toy; chưa khẳng định từng phản ứng hình ảnh đều được kiểm chứng. Thư mở/đóng được và quay lại bằng explicit resume |
+
+Ảnh lấy mẫu trong `artifacts/local/browser/`:
+
+- [orbit-final.png](../artifacts/local/browser/orbit-final.png).
+- Travel: `travel-final-5.jpg`, `travel-final-15.jpg`, `travel-final-25.jpg`.
+- Cross: `cross-final-15.jpg`, `cross-final-45.jpg`, `cross-final-75.jpg`, `cross-final-110.jpg`.
+- Dig: `dig-final-50.jpg`, `dig-final-85.jpg`, `dig-final-115.jpg`, `dig-final-150.jpg`, `dig-final-185.jpg`.
+- [reveal-final.png](../artifacts/local/browser/reveal-final.png).
+
+Trước lượt lấy mẫu cuối, Manager cũng kiểm tra cùng code ở 390×844/coarse: portrait gate và thư hoạt động, xoay ngang rồi Tiếp tục giữ đúng thoại picnic. Thử chặn sprite đưa tới fallback có đọc thư và retry; sau khi gỡ chặn, retry thành công. Đây là lỗi tải asset được thử thật, không phải thử mất/khôi phục GPU context. Truy vấn console warn/error hiện tại trả rỗng.
+
+Chưa chạy lại live toàn bộ bàn phím, reduced motion hoặc Bỏ qua ở lượt cuối. Các sprite front/back vẫn là ảnh still được transform, không có walk cycle khớp xương. Duyệt art/motion của người dùng còn mở; iPhone thật, GPU context recovery thật và các tiêu chí chưa nêu trong bảng vẫn chưa được xác nhận.
+
+## Checkpoint đã chấp nhận
+
+Điều chỉnh acceptance STATE-03: toàn nhịp dig chưa commit khoảng 5 giây được phép phát lại từ đầu sau reload; chưa có checkpoint từng đoạn đào/phủi/mở. Reveal đã commit giữ bánh và dòng thoại; đặt lá/qua cầu đã commit giữ semantic progress. Pause trong cùng phiên giữ elapsed, khác với reload. Test đi bằng public actions tới dig, encode/decode, primary phát lại bằng token mới, từ chối completion cũ và giữ reveal/dòng thoại đã commit.
+
+`leafPlace` và primary tạo token `placeLeaf`, giữ selected trong lúc lá di chuyển. Chỉ completion đúng mới commit placed và cho qua; next/cross/skip và token cũ không thể vượt nhịp đó. Reload giữa placement trở lại selected để đặt lại.
+
+## Snapshot lịch sử
+
+Các lượt 10, 12, 14, 19 test và focused checkpoint 6/6 là mốc phát triển trước receipt 27 test trên, không phải kết quả cuối song song. Các build cũ khoảng 613–620 kB đã được thay bằng build snapshot 622.44 kB. Lượt cài ban đầu `npm install` exit 0, audit 0 vulnerabilities tại thời điểm đó; không xem audit lịch sử là kiểm tra dependency mới.
+
+Travel lock, checkpoint mâu thuẫn, cottage→dig/cue và placement có các ca regression được quan sát fail trước khi sửa. Test interrupted-dig xác nhận hành vi đã tồn tại theo acceptance mới, không giả rằng có persistence từng đoạn. Test đầu từng lỗi vì chưa có story module; build đầu từng lỗi thiếu world adapter. `npm run lint` ban đầu bị RTK trả output lỗi parse ESLint; bypass khi đó lấy kết quả TypeScript thật. Những lỗi lịch sử này không thay thế receipt canonical mới nhất.
+
+## Giới hạn và evidence còn thiếu
+
+Các sửa causal dialogue, tokened placement, choreography/back view và world recovery đã có trong code; test coverage và live drive được tách riêng ở trên. Live drive xác nhận những bước đã ghi, chưa đóng toàn bộ matrix hoặc thay cho duyệt art/motion sau phản hồi người dùng. Không suy các mục chưa thử từ canonical CI hoặc từ việc đi hết tuyến chính.
+
+Art/motion và back view cần duyệt qua render; front PNG được chấp nhận không tự chứng minh pose/animation mới. Mock cũ không chứng minh game hiện tại. Chưa xác nhận iPhone Safari/Chrome thật, FPS, tuổi máy iPhone tối thiểu hoặc lượng tải thực tế. Netlify chưa có URL/live deployment được báo xác nhận. Desktop emulation không thay thế kiểm tra iPhone thật.
 
 ## Launch
 
@@ -49,7 +92,7 @@ Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật
 
 ## Drive
 
-Bảng dưới là procedure theo implementation; chưa được worker chạy. Manager bổ sung kết quả và artifact thật sau drive, không đánh dấu pass theo việc có selector.
+Bảng dưới là procedure đầy đủ theo implementation. Phần đã chạy có kết quả riêng ở mục Live drive của Manager; những mục còn lại là acceptance cần thử, không đánh dấu pass theo việc có selector.
 
 | Journey | Entry/control | Kết quả cần quan sát |
 | --- | --- | --- |
@@ -64,7 +107,7 @@ Bảng dưới là procedure theo implementation; chưa được worker chạy. 
 | Menu và bàn phím | `.menu-button`, Esc, Tab, `.continue`, `.quick` | Focus rõ; Xem nhanh chỉ bỏ thoại cảnh hiện tại; tiếp tục không phát input tồn đọng |
 | Thư mọi ngả | `.open-letter`, `.portrait-letter`, `.loading-letter`, `.fallback-letter`, `.resume-letter` | `.letter-dialog` đọc/scroll/đóng được, không cần thắng game, không tự nhảy scene |
 | Pause chồng nhau | Menu/thư + ẩn tab; portrait giữa cross/dig | Không lý do nào gỡ pause của lý do khác; quay lại phải Tiếp tục; đúng dòng/beat, không nhân đôi cue |
-| Reload | Refresh giữa thoại, leaf selected/placed, dig chạy và reveal | Mốc ổn định hợp nghĩa; beat chưa commit có thể phát lại từ đầu, beat đã commit không phát lại |
+| Reload | Refresh giữa thoại, leaf selected/placed, dig chạy và reveal | Placement chưa commit về selected; đào chưa reveal về dig/ready để chạm Đào cùng nhau phát lại toàn bộ khoảng 5 giây; reveal/đặt lá/qua cầu đã commit giữ nguyên, không hứa persistence từng đoạn đào |
 | Replay | `.replay` và `.orbit` trong menu | Chơi lại từ forest hoặc orbit riêng; callback token cũ không làm tiến trình mới nhảy cảnh |
 | Context lỗi | Mất/khôi phục context hoặc chặn tạo WebGL | Màn phục hồi rõ, đọc thư/retry được; context hồi cần explicit resume |
 | Reduced motion | `.motion` / hệ điều hành trước mở trang | Quả cầu đứng mặc định, chuyển cảnh êm; không bỏ thoại/hành động |

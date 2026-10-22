@@ -26,10 +26,60 @@ typography:
     fontSize: "clamp(25px, 4vw, 35px)"
     fontWeight: 800
     lineHeight: 1.25
+  scene-label:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "15px"
+    fontWeight: 800
+  speaker-label:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "12px"
+    fontWeight: 800
+    lineHeight: 1.1
+  dialogue-short:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+    lineHeight: 1.25
+  action-short:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "14px"
+    fontWeight: 800
+  speaker-short:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "11px"
+    fontWeight: 800
+  menu-title:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+  menu-title-short:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "21px"
+    fontWeight: 700
+  letter-title-short:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "27px"
+    fontWeight: 800
+  gate-title:
+    fontFamily: "Nunito, sans-serif"
+    fontSize: "clamp(23px, 4vw, 32px)"
+    fontWeight: 700
 rounded:
   control: "24px"
   dialog: "28px"
+  speech: "24px 29px 25px 17px"
+  speech-short: "19px 22px 18px 14px"
+  scene-paper: "50% 46% 45% 37% / 48% 48% 42% 42%"
+  circle: "50%"
 spacing:
+  xs: "4px"
+  sm: "6px"
+  compact: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  dialog: "28px"
+  gate: "32px"
   control-x: "20px"
   control-y: "9px"
 components:
@@ -40,6 +90,26 @@ components:
     padding: "9px 20px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
+  menu-button:
+    rounded: "{rounded.control}"
+    padding: "12px"
+    width: "46px"
+    height: "46px"
+  menu-button-short:
+    padding: "10px"
+    width: "42px"
+    height: "42px"
+  dialogue-surface:
+    rounded: "{rounded.speech}"
+    padding: "10px 24px"
+    width: "100%"
+  dialogue-surface-short:
+    rounded: "{rounded.speech-short}"
+    padding: "7px 20px"
+  letter-dialog:
+    rounded: "{rounded.dialog}"
+    padding: "24px 34px 34px"
+    width: "min(650px, calc(100% - 36px))"
 ---
 
 # Ngọt's forest birthday adventure
