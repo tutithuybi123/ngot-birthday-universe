@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.netlify/
+.env
+.env.*
+!.env.example
+.codex/workflow/
+.codex/harness-ci.local.json
+.impeccable/config.local.json
+.tmp_build/
+artifacts/local/
+*.log

@@ -1,0 +1,63 @@
+{
+  "scope": "Static mock layout only; desktop browser emulation, not iPhone runtime",
+  "checkedDate": "2026-10-22",
+  "desktop": {
+    "width": 1280,
+    "height": 800,
+    "scrollWidth": 1265,
+    "concepts": 4,
+    "externalAssets": 0
+  },
+  "sizes": [
+    {
+      "clientWidth": 829,
+      "concepts": 4,
+      "height": 390,
+      "scrollWidth": 829,
+      "svgStages": [
+        {
+          "h": 346,
+          "w": 748.7999877929688
+        },
+        {
+          "h": 346,
+          "w": 748.7999877929688
+        },
+        {
+          "h": 346,
+          "w": 748.7999877929688
+        },
+        {
+          "h": 346,
+          "w": 748.7999877929688
+        }
+      ],
+      "width": 844
+    },
+    {
+      "clientWidth": 375,
+      "concepts": 4,
+      "height": 844,
+      "scrollWidth": 375,
+      "svgStages": [
+        {
+          "h": 156.7375030517578,
+          "w": 339.20001220703125
+        },
+        {
+          "h": 156.7375030517578,
+          "w": 339.20001220703125
+        },
+        {
+          "h": 156.7375030517578,
+          "w": 339.20001220703125
+        },
+        {
+          "h": 156.7375030517578,
+          "w": 339.20001220703125
+        }
+      ],
+      "width": 390
+    }
+  ]
+}
