@@ -29,7 +29,8 @@ A small birthday universe that Ngọt can touch and play with, leading to a pers
 ## Capabilities and Constraints
 
 - Several visual mocks must be presented for approval before production implementation.
-- Cute Chiikawa universe is the confirmed theme; exact character treatment is still subject to visual approval.
+- User rejected the first mock character likeness on 22/10/2026. Characters should match official Chiikawa appearances as closely as possible; environment and prop linework must belong to the same visual world. Generic cute substitutes do not satisfy the brief.
+- Revised experience: a planet belonging to Ngọt; zoom into its little Chiikawa world; a short character-driven adventure to find birthday cake and prepare a picnic. The scene should reflect the characters' researched personalities.
 - Use code-created 3D objects and sprite assets; no AI generated backdrop.
 - Touch input and mouse input must support the same core interactions.
 - GitHub repository defaults to private for this personal gift. Netlify site visibility is a separate decision.
@@ -41,4 +42,4 @@ The brief and stack approval are confirmed in chat. No birthday message, date fo
 
 ## Open Decisions
 
-Chosen mock; final character likeness/art treatment; final Vietnamese wish and sender signature; whether music is wanted; oldest target iPhone/iOS; access to the Netlify account and final site visibility.
+Revised storyboard and visual likeness approval; final Vietnamese wish and sender signature; whether music is wanted; oldest target iPhone/iOS; access to the Netlify account and final site visibility. The earlier A/B/C/D selection is superseded by the planet-to-picnic direction.

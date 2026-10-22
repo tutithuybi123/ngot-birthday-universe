@@ -1,0 +1,26 @@
+{
+  "checked": "2026-10-22",
+  "sources": [
+    {
+      "name": "chiikawa",
+      "file": "docs/mockups/assets/chiikawa-official-reference.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_01.png",
+      "sha256": "9dc07fb4a05c76d0c79126dfb932d614ed22c7f924aa90251cf255c085c77702",
+      "status": "unmodified official still reference for design comp, not completed animation asset"
+    },
+    {
+      "name": "hachiware",
+      "file": "docs/mockups/assets/hachiware-official-reference.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_02.png",
+      "sha256": "93f16b5971ab56411082f19dde89181c94d3866b3c8cbb5d91bf4ebb7698ad25",
+      "status": "unmodified official still reference for design comp, not completed animation asset"
+    },
+    {
+      "name": "usagi",
+      "file": "docs/mockups/assets/usagi-official-reference.png",
+      "url": "https://www.anime-chiikawa.jp/images/img_chara_03.png",
+      "sha256": "46b55d5d3f83476d0d3d433f1e9953753f11f62d38781f90dfba1f6b3238fdf5",
+      "status": "unmodified official still reference for design comp, not completed animation asset"
+    }
+  ]
+}

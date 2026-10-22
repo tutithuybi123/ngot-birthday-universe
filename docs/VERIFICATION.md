@@ -2,15 +2,26 @@
 
 ## Giai đoạn hiện tại: thiết kế
 
+### Vòng sửa Chiikawa
+
+Bộ duyệt hiện tại là storyboard năm cảnh với reference nhân vật chính thức. Ảnh bộ bốn concept bên dưới được giữ như evidence lịch sử của phản hồi chưa giống; không dùng làm evidence cho bản sửa.
+
+- Manager đã xem đủ năm cảnh trên HTTP local; trang duyệt ở `http://127.0.0.1:4173/mockups/`. Server hiện chỉ phục vụ thư mục `docs`, không phục vụ repository metadata.
+- Ảnh bản sửa: `docs/mockups/previews/revision-board.png`; số đo layout: `docs/mockups/previews/revision-layout.json`.
+- Đã kiểm tra viewport desktop 1280×800, ngang 844×390 và dọc 390×844; đây là browser desktop đổi kích thước, không phải iPhone thật.
+- Ba PNG reference có URL và SHA-256; giữ nguyên byte, khung SVG chỉ lấy vùng nhân vật. Bản đứng yên này chưa chứng minh biểu cảm, đi bộ hoặc động tác.
+- Nghiên cứu chỉ bao gồm nguồn đã nêu trong hai báo cáo, không phải toàn bộ manga/anime.
+- Chưa có Three.js, camera zoom thật, gameplay, audio hoặc deployment. Mục “Drive” bên dưới dành cho app sau này, chưa chạy.
+
 Mock HTML là bố cục tĩnh để chọn phương án. Việc mở được mock và xem bố cục chỉ chứng minh artifact thiết kế render được trên trình duyệt đã dùng. Không chứng minh Three.js, raycast, âm thanh, iOS hoặc Netlify.
 
-### Đã chạy ngày 22/10/2026
+### Lịch sử kiểm tra bộ bốn concept đầu ngày 22/10/2026
 
 - Mở mock qua HTTP local trong Codex in-app browser; xem đủ bốn bố cục.
 - Đo viewport 1280×800, 844×390 và 390×844: đủ bốn scene, không có tràn ngang ở document. Đây là thay đổi viewport trình duyệt desktop, không phải thử trên iPhone.
 - Không có tài nguyên bên ngoài trong mock; các liên kết điều hướng A/B/C/D là anchor nội bộ.
 - Ảnh render: `docs/mockups/previews/desktop-board.png`; số đo: `docs/mockups/previews/layout-check.json`.
-- Server local chỉ phục vụ `docs/mockups`, ở `127.0.0.1:4173`, được giữ để người dùng duyệt. Có thể mở file HTML trực tiếp khi server đã dừng.
+- Lúc kiểm tra bộ đầu, server chỉ phục vụ `docs/mockups` ở `127.0.0.1:4173`; sau đó đã được thay bằng server `docs` nêu ở vòng sửa. Có thể mở file HTML trực tiếp khi server đã dừng.
 - Chưa có package manifest, app source hoặc pipeline build ứng dụng. Không coi check thiết kế là lint/test/build production.
 
 ## Quy trình dành cho bản chính — CHƯA CHẠY

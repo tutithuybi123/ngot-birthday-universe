@@ -1,4 +1,32 @@
-# Bản thiết kế để duyệt — 22/10/2026
+# Hành tinh Ngọt — bản sửa để duyệt
+
+## Hướng hiện tại theo phản hồi ngày 22/10/2026
+
+Người dùng phản hồi rằng các nhân vật mock đầu chưa giống Chiikawa và muốn cả thế giới/đạo cụ thống nhất nét vẽ. Bốn phương án A/B/C/D bên dưới chỉ còn là lịch sử đề xuất, không phải vòng chọn hiện tại.
+
+Hướng hiện tại: **hành tinh của Ngọt → zoom vào thế giới nhỏ → cùng các bạn tìm bánh → picnic sinh nhật**. Xem [storyboard năm cảnh](STORYBOARD.md).
+
+### Tiêu chí sửa
+
+- Nhân vật dùng reference chính thức để giữ silhouette, mặt và mảng màu; không dùng mascot chung đổi màu.
+- Cảnh chơi chiếm khung; không dùng bố cục chữ lớn bên trái/vật thể bên phải thay cho sân chơi.
+- Cỏ, nhà, đường, lá, giỏ và bánh cùng nét viền mềm, màu ít bóng; không gian qua các cảnh phải nối được với hành tinh mở đầu.
+- Ba nhân vật có hành động khác nhau theo nghiên cứu: Chiikawa thận trọng, Hachiware động viên, Usagi khám phá trước.
+- Năm beat, tối đa ba thao tác nhiệm vụ. Luôn có đường đọc lời chúc trực tiếp.
+
+### Tài liệu và cách dựng
+
+[Nghiên cứu tính cách](research/CHIIKAWA-CANON.md) và [nghiên cứu visual](research/CHIIKAWA-ART.md) tách nguồn canon khỏi câu chuyện mới. Bản duyệt giữ nguyên still reference nhân vật chính thức, nguồn/SHA-256 ở [manifest](mockups/assets/sources.json); khung SVG chỉ hiển thị vùng nhân vật. Chưa có sprite sheet hay pose animation hoàn thiện.
+
+Vite + TypeScript + Three.js giữ nguyên: sprite 2D cho nhân vật; code dựng không gian, camera và đạo cụ. Không dùng ảnh AI làm nền hoặc biến nhân vật thành thú bông 3D. Điện thoại ngang, PC bình thường; không phụ thuộc khóa hướng.
+
+### Trạng thái
+
+Hướng kể do người dùng yêu cầu; bố cục từng cảnh, nét đạo cụ và animation còn chờ duyệt. [Revision tracker](REVISION-TRACKER.md) giữ ART-01/ART-02/NARR-01 mở cho đánh giá người dùng. Mục tiêu ngày 23/10 có bản chơi thử, ngày 24/10 kiểm tra iPhone và chốt Netlify khi tiếp tục triển khai; chưa có tác vụ tự chạy theo lịch.
+
+---
+
+## Lịch sử đề xuất đầu — đã được thay thế
 
 ## Đích đến
 

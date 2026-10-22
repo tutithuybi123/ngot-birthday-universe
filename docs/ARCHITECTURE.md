@@ -17,6 +17,7 @@ src/
   world/
     createWorld.ts
     birthdayScene.ts
+    cameraJourney.ts
     characters.ts
     props.ts
     interactions.ts
@@ -47,6 +48,7 @@ docs/
 | `content.ts` | Nickname, lời chúc, chữ ký, cấu hình nội dung | Không hardcode nội dung riêng trong mesh hoặc shader |
 | `createWorld.ts` | Một renderer, camera, vòng lặp và dispose | Scene không tự mở vòng lặp thứ hai |
 | `birthdayScene.ts` | Lắp scene đã duyệt, cập nhật chuyển động theo thời gian | Không tạo thêm renderer hoặc tự đăng ký sự kiện toàn cục |
+| `cameraJourney.ts` | Đường đi camera từ quỹ đạo xuống khu picnic | Chỉ đọc beat từ app; không tự giữ tiến trình truyện hoặc đánh dấu nhặt quà |
 | `characters.ts`, `props.ts` | Factory nhân vật/sprite và vật thể | Dùng tài nguyên chung, giải phóng qua world |
 | `interactions.ts` | Raycast và phân biệt kéo/chạm, chọn mục tiêu | Pointer events dùng chung cho chuột và cảm ứng; không giữ tiến trình sinh nhật riêng |
 | `viewport.ts` | Kích thước canvas, safe area, lời mời xoay máy | Điện thoại dọc hiện gate; PC hẹp vẫn dùng UI desktop, không tự suy máy từ tỉ lệ khung hình đơn lẻ |
@@ -61,7 +63,11 @@ Pointer → interactions → hành động có nghĩa như `wishRequested` → a
 
 ## Phạm vi bản đầu
 
-Một scene chính đã chọn; ba nhân vật; tối đa ba tương tác chính; một reveal; chơi lại; âm thanh tùy chọn. Chưa cần React, router, backend, cơ sở dữ liệu, vật lý toàn phần hoặc WebGPU. Hình khối và sprite đủ cho chuyển động squash/bounce/orbit có kiểm soát.
+Hướng sửa theo phản hồi: một hành tinh nhìn từ xa, zoom xuống một khu vực đi bộ nhỏ rồi tìm bánh và picnic. Một world, ba nhân vật, tối đa ba thao tác tìm/chuẩn bị chính, một reveal, chơi lại, âm thanh tùy chọn. Các beat của truyện thuộc `app.ts`, theo chuỗi đề xuất `orbit → arrival → search → picnic → wish`; scene và camera cùng nhận beat này, không giữ bản sao trạng thái.
+
+Nhân vật ưu tiên sprite 2D giữ nét và tỉ lệ theo reference chính thức đã duyệt. Không tự biến nhân vật thành mô hình thú bông 3D. Đạo cụ/địa hình dựng bằng code với nét viền và shading nhẹ thống nhất; sprite nhân vật không nhận ánh sáng vật lý làm đổi màu bản gốc. Sprite sheet/pose chuyển động phải được duyệt riêng, không coi ảnh reference đứng yên là animation hoàn chỉnh.
+
+Chưa cần React, router, backend, cơ sở dữ liệu, vật lý toàn phần hoặc WebGPU. Dùng chuyển động có chủ ý, ít pose nhưng đúng biểu cảm thay vì squash khuôn mặt quá mức. Không làm map nhiều màn hoặc tìm đường vật lý đầy đủ trong mốc hai ngày.
 
 ## Render và nền tảng
 

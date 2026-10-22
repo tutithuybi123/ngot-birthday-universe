@@ -1,0 +1,108 @@
+{
+  "scope": "Static storyboard in desktop browser, not iPhone runtime",
+  "checkedDate": "2026-10-22",
+  "measurements": [
+    {
+      "clientWidth": 1265,
+      "height": 800,
+      "idsUnique": true,
+      "scenes": [
+        {
+          "exists": true,
+          "id": "orbit",
+          "width": 1036
+        },
+        {
+          "exists": true,
+          "id": "clue",
+          "width": 1036
+        },
+        {
+          "exists": true,
+          "id": "bridge",
+          "width": 1036
+        },
+        {
+          "exists": true,
+          "id": "cake",
+          "width": 1036
+        },
+        {
+          "exists": true,
+          "id": "picnic",
+          "width": 1036
+        }
+      ],
+      "scrollWidth": 1265,
+      "width": 1280
+    },
+    {
+      "clientWidth": 829,
+      "height": 390,
+      "idsUnique": true,
+      "scenes": [
+        {
+          "exists": true,
+          "id": "orbit",
+          "width": 764.7999877929688
+        },
+        {
+          "exists": true,
+          "id": "clue",
+          "width": 764.7999877929688
+        },
+        {
+          "exists": true,
+          "id": "bridge",
+          "width": 764.7999877929688
+        },
+        {
+          "exists": true,
+          "id": "cake",
+          "width": 764.7999877929688
+        },
+        {
+          "exists": true,
+          "id": "picnic",
+          "width": 764.7999877929688
+        }
+      ],
+      "scrollWidth": 829,
+      "width": 844
+    },
+    {
+      "clientWidth": 375,
+      "height": 844,
+      "idsUnique": true,
+      "scenes": [
+        {
+          "exists": true,
+          "id": "orbit",
+          "width": 343.20001220703125
+        },
+        {
+          "exists": true,
+          "id": "clue",
+          "width": 343.20001220703125
+        },
+        {
+          "exists": true,
+          "id": "bridge",
+          "width": 343.20001220703125
+        },
+        {
+          "exists": true,
+          "id": "cake",
+          "width": 343.20001220703125
+        },
+        {
+          "exists": true,
+          "id": "picnic",
+          "width": 343.20001220703125
+        }
+      ],
+      "scrollWidth": 375,
+      "width": 390
+    }
+  ]
+}

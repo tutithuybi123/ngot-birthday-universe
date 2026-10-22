@@ -1,16 +1,30 @@
-# Ngọt — bảng duyệt 4 concept
+# Storyboard: Một buổi picnic ở hành tinh Ngọt
 
-Mở `index.html` bằng trình duyệt. Đây là mock thiết kế tĩnh, không phải ứng dụng đang hoạt động. Không có tài nguyên từ mạng, ảnh AI, JavaScript, gói phụ thuộc hay production scaffold.
+Mở `index.html` hoặc server preview sẵn có tại `http://127.0.0.1:4173/mockups/`. Không cần JavaScript hay package. Đây là bảng duyệt tĩnh thay bộ bốn concept cũ.
 
-## Các hướng
+## Năm khung
 
-- **A · Mooncake Picnic:** picnic kem/hồng/tím; dự kiến chạm nến, cùng thổi nến rồi mở lời chúc.
-- **B · Little Space Train:** đường tàu xanh đêm xuyên các hành tinh; dự kiến kéo đường ray qua 5 trạm sao và mở toa quà.
-- **C · Pocket Planet:** hành tinh mint/lilac có ba nhân vật; dự kiến vuốt xoay tìm quà, chạm mở kỷ niệm.
-- **D · Star Post Office:** bưu điện đào/tím với thư bay; dự kiến mở từng thư và nhận lời chúc cuối.
+1. Hành tinh: thấy cùng căn nhà mái hồng, đường mòn và bãi picnic từ quỹ đạo.
+2. Dấu bánh: hạ camera xuống bãi cỏ, Chiikawa phát hiện dấu vết; Hachiware động viên.
+3. Cầu lá: ba bạn cùng vượt rãnh rất nông, có lá và đích đặt.
+4. Tìm bánh: Usagi tới trước, khăn giỏ được nhấc lên, lộ bánh kem dâu.
+5. Picnic: về đúng bãi cỏ, khăn gingham đã trải và bánh ở giữa các bạn.
 
-Mỗi sân khấu dùng viewBox 844 × 390. Bảng so sánh vẫn cuộn và xem được ở màn dọc; phác thảo lời mời xoay máy trình bày hành vi dự định cho ứng dụng sau này. PC dùng cửa sổ responsive bình thường và chuột kéo.
+Ba thao tác nhiệm vụ dự kiến: chạm vụn bánh, đặt lá, mở khăn. Link điều hướng giữa năm cảnh hoạt động; thao tác trò chơi và camera chưa hoạt động. Luôn có phương án vào thẳng picnic trong thiết kế.
 
-## Giới hạn cần duyệt
+## Hình ảnh và nguồn
 
-Tất cả nhân vật, ngôi sao và đạo cụ là inline SVG tự dựng. Art Chiikawa, Hachiware và Usagi là bản tạm, cần người dùng duyệt mức độ giống và nét vẽ. Khi triển khai hướng đã chọn, đạo cụ dự kiến dựng bằng code/Three.js, nhân vật bằng sprite; chưa có Three.js, âm nhạc, game, rotate gate hoặc tương tác mở quà trong bản này. Nội dung lời chúc là copy đề xuất ngắn để duyệt bố cục.
+Ảnh PNG trong `assets/` là reference chính thức, giữ nguyên pixel. Nested SVG viewport chỉ hiển thị vùng nhân vật và ẩn nhãn tên: Chiikawa 247×273 trong ảnh 247×357; Hachiware 247×277 trong ảnh 247×366; Usagi 247×357 trong ảnh 247×432. Cùng chiều rộng hiển thị, không kéo giãn khuôn mặt. Các ảnh và hash do Manager cung cấp ở `assets/sources.json`.
+
+- [Trang nhân vật anime chính thức](https://www.anime-chiikawa.jp/chara.html)
+- [Tính cách nhân vật chính thức](https://www.chiikawaofficial.com/characters)
+- [Báo cáo art](../research/CHIIKAWA-ART.md)
+- [Báo cáo canon](../research/CHIIKAWA-CANON.md)
+
+© Nagano / Chiikawa production committee. Các still phục vụ đối chiếu tạo hình trong reference comp; đây chưa phải license hay sprite animation hoàn chỉnh. Không AI background. Đạo cụ, cây cỏ, căn nhà và hành tinh là vector/code tự dựng cho câu chuyện sinh nhật mới, không tuyên bố là địa điểm canon.
+
+## Hiển thị và giới hạn
+
+Khung cảnh chuẩn 844×390, co theo chiều rộng. Trang review đọc được khi điện thoại dọc. Bản chính dự kiến chơi ngang với lời mời xoay; PC dùng cửa sổ bình thường. Chưa có Three.js, camera zoom, drag/tap gameplay, pose mới, âm thanh hoặc thư cá nhân. Các pose đứng chỉ đại diện vị trí; biểu cảm và động tác nhân vật còn cần thiết kế.
+
+Chưa chạy browser hoặc kiểm tra iPhone trong gói công việc này. Manager thực hiện duyệt render và hành trình preview.

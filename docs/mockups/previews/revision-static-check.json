@@ -1,0 +1,18 @@
+{
+  "scope": "static design only",
+  "unique_ids": 17,
+  "five_beats_present": true,
+  "source_hashes_unchanged": {
+    "chiikawa": true,
+    "hachiware": true,
+    "usagi": true
+  },
+  "local_http_resources": {
+    "assets/usagi-official-reference.png": 200,
+    "../research/CHIIKAWA-ART.md": 200,
+    "../STORYBOARD.md": 200,
+    "assets/sources.json": 200,
+    "assets/hachiware-official-reference.png": 200,
+    "assets/chiikawa-official-reference.png": 200
+  }
+}

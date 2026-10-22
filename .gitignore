@@ -5,6 +5,7 @@ dist/
 .env.*
 !.env.example
 .codex/workflow/
+.codex/harness-review.json
 .codex/harness-ci.local.json
 .impeccable/config.local.json
 .tmp_build/
