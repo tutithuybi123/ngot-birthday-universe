@@ -1,32 +1,27 @@
-# Vòng sửa thiết kế Chiikawa — 22/10/2026
+# Theo dõi chỉnh sửa — 22/10/2026
 
-Base: `5397789486f0c1063adf22b70c0a5f051e7a9252`.
-
-Phản hồi trực tiếp của người dùng là evidence quyết định. Ảnh render cũ chỉ chứng minh bố cục đã hiển thị, không chứng minh tạo hình giống Chiikawa.
+Phản hồi người dùng là evidence cho duyệt thiết kế. Code/build/test chỉ chứng minh phần tương ứng, không thay việc duyệt art hoặc thiết bị thật.
 
 | ID | Nguyên nhân | Evidence và phạm vi | Trạng thái | Điều kiện đóng |
 | --- | --- | --- | --- | --- |
-| ART-01 | Tự dựng mascot từ mô tả chung, chưa đối chiếu hình chính thức | Người dùng ban đầu phản hồi chưa giống; sau bản sửa xác nhận “mấy nhân vật thì ok r” ngày 22/10/2026 | Resolved for current still art | Giữ tạo hình hiện tại; pose chuyển động mới cần đối chiếu riêng, không coi still art là sprite animation hoàn thiện |
-| ART-02 | Đạo cụ và môi trường là space pastel chung, chưa thống nhất nét vẽ của thế giới | Phản hồi người dùng yêu cầu objects cũng giống thế giới Chiikawa | Open | Art bible có nguồn, mock meadow/props dùng cùng nét và hệ màu, user thấy hợp thế giới |
-| NARR-01 | Bốn concept chưa có một hành trình theo tính cách nhân vật | Phản hồi mới thay năm khung tĩnh bằng game nhiều cảnh: rừng → thác/lá → nhà/dấu bánh → đào bánh → sinh nhật | Open, revised acceptance | Kịch bản có thoại trực tiếp với Ngọt, thao tác chạm đi tiếp, chuyển cảnh và cutscene; người dùng duyệt truyện mới |
-| ORBIT-01 | Hành tinh dạng mô hình trưng bày lộ hết cảnh, thiếu cảm giác địa cầu quay | Người dùng yêu cầu chỉ thấy hành tinh Chiikawa từ bên ngoài, không lộ bất ngờ | Open | Quả cầu quay có chiều sâu và che khuất phía sau; không thấy nhà, tuyến nhiệm vụ hoặc bánh từ quỹ đạo; runtime cần kiểm chứng bằng chuyển động |
+| ART-01 | Mascot đầu chưa giống reference | Người dùng xác nhận ba nhân vật hiện tại được ngày 22/10/2026; PNG chính thức crop bỏ tên, giữ palette/aspect | Đã chấp nhận still hiện tại | Giữ likeness; chuyển động transform ảnh still chưa phải walk sheet mới |
+| ART-02 | Đạo cụ/môi trường chưa thống nhất thế giới | Có landscape/props bằng code, palette rừng/kem/nâu; chưa có xác nhận art runtime từ người dùng | Implementation có; chờ duyệt art | Xem render thật forest/waterfall/cottage/dig/picnic và đánh giá nét, tỉ lệ, chiều sâu |
+| NARR-01 | Concept cũ chưa có hành trình | Truyện tám cảnh và luồng chơi đã được người dùng duyệt ngày 22/10/2026; shell đủ thoại/hành động | Duyệt truyện; đã implement | Manager drive và lưu evidence đúng thứ tự/reveal trước nghiệm thu runtime |
+| ORBIT-01 | Hành tinh cũ lộ địa điểm | `world/orbit.ts` dùng SphereGeometry, lớp mây/khí quyển riêng; landscape không gắn lên cầu | Implementation có; chờ runtime evidence | Quan sát quay/che khuất và vào rừng, không có spoiler ở mọi phía |
+| STATE-01 | Tap/callback/gián đoạn có thể nhảy beat | Reducer token, travel lock, input cooldown, pause reasons và checkpoint validator; 10 test pass ở lượt worker | Focused checks pass | Manager chạy double-tap, pause chồng, reload và stale/corrupt recovery trên journey thật |
+| DEVICE-01 | Chưa xác nhận nền tảng đích | CSS ngang thấp, coarse-pointer portrait gate, safe-area và reduced motion đã có | Chưa xác nhận iPhone thật | Safari/Chrome iPhone thật, xoay/rời tab, controls không che mặt hoặc nằm dưới system UI |
+| DEPLOY-01 | Chưa có hosting live | Netlify build/publish/Node22 config và production `dist` build được | Chưa xác nhận Netlify | Account/access, deploy thành công, URL/assets/visibility kiểm tra thật |
+| ANIM-01 | Animation và logic chưa tự nhiên | Phản hồi mới nhất của người dùng: nhiều lỗi diễn hoạt và logic; Manager đang giao sửa choreography, kiểm tra động cơ từng nhịp | Open, đang sửa | Drive video đúng nhịp, không trượt/bật vô cớ, hành động có chuẩn bị và kết quả rõ |
+| NARR-02 | Thoại chưa giải thích đủ nguyên nhân/hành động | Các nhịp trail, kế hoạch lá, dấu ở nhà cần dẫn dắt rõ và cho Ngọt biết tap tiếp làm gì | Open, chờ scope shell/story | Thoại ngắn có động cơ, không spoil bánh, phối hợp caption cutscene và chuyển động |
 
-## Điều chỉnh thành game theo cốt truyện
+## Những bản đã được thay thế
 
-Người dùng đã chốt tạo hình ba nhân vật. Bản HTML năm khung ở `mockups/` là evidence vòng trước; không đại diện cho hướng game mới. [Kịch bản](STORYBOARD.md) và [luồng chơi](GAME-FLOW.md) là bản đề xuất mới để duyệt trước khi dựng bản chạy. Manager điều phối hai scope riêng: viết truyện và thiết kế tương tác/chuyển cảnh. Mục tiêu kiểm tra hiện tại là tính đầy đủ, nhất quán của thiết kế; chưa có bằng chứng hành tinh quay, cutscene hoặc game hoạt động.
+Bốn concept đầu và mock năm khung vẫn ở `mockups/`; ảnh `desktop-board.png`, `revision-board.png` và số đo tương ứng là lịch sử phản hồi, không phải game tám cảnh hiện tại. Base vòng sửa mock: `5397789486f0c1063adf22b70c0a5f051e7a9252`.
 
-## Gói công việc
+## Ranh giới nội dung
 
-1. Agent nghiên cứu canon: tính cách, cách giao tiếp, đời sống và nhịp kể; phân biệt nguồn chính thức với câu chuyện mới do dự án viết.
-2. Agent nghiên cứu visual: xem hình chính thức, chỉ ra sai khác của mock cũ, xác định bộ reference và quy tắc nét/đạo cụ.
-3. Worker thiết kế: dựng lại bảng duyệt từ hai báo cáo, ưu tiên cảnh chơi và storyboard, không dùng bố cục landing page thay sân chơi.
-4. Manager: tích hợp, xem render, cập nhật cấu trúc mã và Git; giữ độ giống ở trạng thái chờ người dùng đánh giá.
+Câu chuyện sinh nhật là tác phẩm mới do dự án sáng tác, tham chiếu tính cách từ báo cáo nguồn chính thức. Không giả là tập Chiikawa chính thức. Lời chúc trong `src/content.ts` hiện chung, không chữ ký hoặc ngày sinh tự đặt. Chưa có nhạc/file audio người dùng cung cấp; tone synth tùy chọn mặc định tắt.
 
-## Ràng buộc kiểm chứng
+## Đánh giá tiếp theo
 
-- Lưu URL gốc và loại nguồn cho hình tham chiếu; không đánh đồng hình ref với sprite animation đã hoàn thiện.
-- Không nhận một bộ sprite khi các nhân vật bị kéo sai tỉ lệ, mất vệt màu đặc trưng hoặc dùng cùng một khuôn mặt.
-- Không nhận scene khi từng đạo cụ theo một phong cách nét/shading khác nhau.
-- Không nhận storyboard chỉ có lời kể mà không chỉ ra người dùng sẽ chạm/kéo gì.
-- Mock phải hiển thị rõ đây là câu chuyện sinh nhật do dự án sáng tác, chưa phải tập truyện chính thức hoặc game đã chạy.
-- Độ giống và tính cách là đánh giá cần nguồn và người duyệt; một script đếm asset không thể chứng minh các tiêu chí này.
+Manager kiểm tra integrated patch, chạy procedure ở `VERIFICATION.md` và lưu artifact theo revision. Không đánh dấu resolved chỉ bằng số lượng asset, TypeScript, mock hoặc dự kiến animation. Mọi finding mới giữ ID ổn định và được gửi đúng owner; controls/review ledger thuộc Manager.

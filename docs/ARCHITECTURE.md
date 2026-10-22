@@ -1,113 +1,58 @@
-# Cấu trúc mã đề xuất
+# Kiến trúc implementation
 
-Trạng thái: thiết kế, chưa scaffold ứng dụng. Vite + TypeScript thuần và Three.js đã được người dùng chọn. Cây dưới đây là đích triển khai sau khi duyệt mock.
+Vite + TypeScript thuần + Three.js, một renderer và một chủ sở hữu tiến trình. [contracts.ts](../src/contracts.ts) là ranh giới chung của story, shell và renderer.
+
+## Mã hiện có
 
 ```text
-index.html
-package.json
-package-lock.json
-tsconfig.json
-vite.config.ts
-netlify.toml
 src/
-  main.ts
-  styles.css
-  content.ts
-  app.ts
-  story/
-    script.ts
-    progression.ts
-    checkpoint.ts
-  ui/
-    dialogue.ts
-    menu.ts
-  world/
-    createWorld.ts
-    sceneDirector.ts
-    scenes/
-      orbit.ts
-      forest.ts
-      trail.ts
-      waterfall.ts
-      cottage.ts
-      dig.ts
-      picnic.ts
-    cameraJourney.ts
-    characters.ts
-    props.ts
-    interactions.ts
-  platform/
-    viewport.ts
-    audio.ts
-    quality.ts
-public/
-  assets/
-    sprites/
-    audio/
-    fonts/
-tests/
-  birthday-flow.spec.ts
-docs/
-  DESIGN-BRIEF.md
-  ARCHITECTURE.md
-  TECHNICAL-RESEARCH.md
-  VERIFICATION.md
-  mockups/
+  main.ts, app.ts, styles.css, content.ts, contracts.ts
+  story/script.ts, progression.ts, checkpoint.ts
+  platform/viewport.ts, audio.ts
+  world/index.ts, resources.ts, characters.ts, props.ts, orbit.ts, landscape.ts, choreography.ts
+public/assets/sprites/chiikawa.png, hachiware.png, usagi.png
+tests/progression.test.ts, checkpoint.test.ts
 ```
 
-## Chủ sở hữu từng cơ chế
+| Owner | Trách nhiệm và ranh giới |
+| --- | --- |
+| `story/progression.ts` | Reducer/controller duy nhất giữ scene, dòng thoại, lá, reveal, nến và animation token; từ chối sai phase, stale token, completion lặp và tiến trình lúc pause |
+| `story/script.ts` | Thoại nguyên câu, tên nhân vật và cảnh; không điều khiển renderer |
+| `story/checkpoint.ts` | Encode/decode version 1, chỉ chấp nhận tổ hợp finite state hợp lệ; không lưu timer/mesh/frame |
+| `app.ts` | Lắp DOM/world/controller; cooldown input 280 ms; lý do pause menu/letter/portrait/hidden/context; fallback, retry và explicit resume |
+| `content.ts` | Lời chúc chung có thể sửa; không chữ ký hoặc dữ kiện riêng tự đặt |
+| `world/index.ts` | Một WebGLRenderer/camera/loop; raycast, beat, chuyển cảnh, đồ chơi, context events và dispose |
+| `world/orbit.ts` | SphereGeometry có texture đất trừu tượng, lớp mây, khí quyển và rotation khác tốc độ; không chứa địa điểm truyện |
+| `world/landscape.ts`, `props.ts`, `resources.ts` | Cảnh mặt đất và đạo cụ bằng mesh/CanvasTexture; tài nguyên giải phóng cùng world |
+| `world/characters.ts` | Load PNG, crop vùng nhân vật, giữ aspect/palette; bóng giả và chuyển động ảnh still |
+| `world/choreography.ts` | Hình học vị trí và hướng nhìn cho chuyển động; back view/code choreography đang được worker sửa và cần evidence riêng |
+| `platform/viewport.ts` | visualViewport, resize, coarse-pointer portrait gate; không khóa hướng máy |
+| `platform/audio.ts` | Tone sine ngắn tùy chọn sau gesture, suspend/close AudioContext; audio không quyết định truyện |
 
-| Phần | Trách nhiệm duy nhất | Ranh giới |
-| --- | --- | --- |
-| `app.ts` | Lắp story/world/UI và chuyển pause/resume, dispose | Không giữ bản sao tiến trình truyện |
-| `story/progression.ts` | Owner duy nhất của scene, dòng thoại, hành động hợp lệ, beat đã hoàn tất | Nhận action có nghĩa; xuất snapshot cho UI/world; chặn action lặp hoặc sai thời điểm |
-| `story/script.ts` | Nội dung tám scene, thoại và điều kiện đi tiếp | Được đối chiếu với storyboard; không điều khiển renderer |
-| `story/checkpoint.ts` | Lưu/đọc snapshot có version tại mốc ổn định | Không lưu mesh, timer hoặc frame; dữ liệu lỗi khởi động lại an toàn với lối đọc thư |
-| `ui/dialogue.ts`, `ui/menu.ts` | Hiện thoại DOM, nút Tiếp, menu, lời nhắn | Đọc snapshot và gửi action; không tự tăng dòng thoại |
-| `content.ts` | Nickname, lời chúc, chữ ký, cấu hình nội dung | Không hardcode nội dung riêng trong mesh hoặc shader |
-| `createWorld.ts` | Một renderer, camera, vòng lặp và dispose | Scene không tự mở vòng lặp thứ hai |
-| `sceneDirector.ts`, `scenes/` | Lắp/hủy các scene và chạy chuyển cảnh trong cùng renderer | Một scene tương tác tại mỗi thời điểm; lúc chuyển cảnh hai lớp có thể cùng hiển thị nhưng không nhận input |
-| `cameraJourney.ts` | Camera, zoom, wipe xuyên mây/lá và cutscene theo beat | Báo hoàn tất bằng ID beat; không tự đổi scene hoặc nhân đôi sự kiện khi resume |
-| `characters.ts`, `props.ts` | Factory nhân vật/sprite và vật thể | Dùng tài nguyên chung, giải phóng qua world |
-| `interactions.ts` | Raycast và phân biệt kéo/chạm, chọn mục tiêu | Pointer events dùng chung cho chuột và cảm ứng; không giữ tiến trình sinh nhật riêng |
-| `viewport.ts` | Kích thước canvas, safe area, lời mời xoay máy | Điện thoại dọc hiện gate; PC hẹp vẫn dùng UI desktop, không tự suy máy từ tỉ lệ khung hình đơn lẻ |
-| `audio.ts` | Bật/tắt/phát nhạc theo thao tác thật và trạng thái ứng dụng | Lỗi phát phải có UI phục hồi; không bắt buộc có nhạc để chơi |
-| `quality.ts` | Chất lượng render và giới hạn tải | Chia sẻ cùng world; không đổi nội dung hoặc cơ chế chơi |
+## Hành động và animation
 
-Đây là phân chia trách nhiệm, chưa phải boundary được lint/type/test thực thi. Khi triển khai sẽ thêm kiểm tra theo rủi ro thực tế.
+DOM/raycast → `GameAction` → reducer → một snapshot → DOM + `World.update`.
 
-## Đường đi của một thao tác
+World xuất `createWorld(container, emit, present?): Promise<World>` với `update`, `resize`, `playToy`, `dispose`. Renderer báo `animationDone(token)`; reducer quyết định commit. Renderer sở hữu timeline caption và gọi `present(WorldCue)` gồm token, text, speaker tùy chọn và scene đang thấy. Shell chỉ nhận cue trùng animation đang chạy, giữ qua pause và xóa khi token đổi/kết thúc/replay; không tự đặt timer caption hoặc cập nhật DOM mỗi frame. Token tăng xuyên replay trong cùng runtime, callback cũ không thể hoàn tất beat mới. Chuyển cảnh surface dùng `travel` và khóa input cho tới completion; `enter`, `placeLeaf`, `cross`, `dig`, `celebrate` có gate riêng. Không có hàng đợi tap.
 
-Pointer/DOM → hành động có nghĩa → `progression` → snapshot cho world/UI. Camera báo hoàn tất với ID beat; owner chỉ chấp nhận một lần. Một cử chỉ tạo một action, input đang chuyển cảnh không xếp hàng cho cảnh kế. Nội dung lời chúc được đưa vào DOM để dễ đọc, chọn chữ và kiểm tra accessibility; cảnh 3D giữ phần chơi.
+`leafPlace` hoặc nút Đặt lá tạo token `placeLeaf`, vẫn giữ leaf=`selected` trong lúc lá di chuyển. Reducer chỉ commit `placed` khi token đó hoàn tất; trong nhịp này không được qua cầu, next hoặc skip. UI không tuyên bố hai đầu lá tựa vững trước completion. Bộ 14 test progression/checkpoint của worker kiểm tra ca hợp lệ, token cũ/lặp và khôi phục lúc đặt lá bị gián đoạn.
 
-## Phạm vi bản đầu
+Xác nhận Đào cùng nhau ở cottage bắt đầu travel tới dig, rồi tự nối vào token đào; không yêu cầu một nút xác nhận rỗng lần hai. Checkpoint dig chưa commit vẫn có thể cần một thao tác rõ để phát lại beat. Replay/restore không dùng transition không token che một scene trong khi thoại đã được mở.
 
-Đề xuất theo phản hồi mới: `orbit → forest → trail → waterfall → cottage → dig → picnic → freeplay`. Đây là các scene riêng theo tuyến truyện, dùng lại cây, cỏ, đá, vật liệu và sprite. `freeplay` dùng lại cảnh picnic với tương tác mở; không cần một world/renderer khác. Ngọt là người bạn thứ tư không hiện avatar. Di chuyển nhóm bằng diễn hoạt sau tap, không cần joystick/pathfinding.
+Pause giữ beat đang chạy, renderer ngừng tăng thời gian. Rời tab, portrait, menu, thư và context loss có lý do độc lập; bỏ một lý do không tự gỡ các lý do khác. Trở lại có nút Tiếp tục. Reduced motion giữ thứ tự/thoại và đổi chuyển động theo state.
 
-Quả cầu chỉ có lục địa trừu tượng, mây, màu và ánh sáng; không gắn các địa điểm truyện lên mặt cầu kể cả phía sau. Mọi góc quay đều không tiết lộ bánh/nhà/thác. Camera zoom vào mây rồi chuyển sang scene rừng riêng trong lúc khung hình được che kín. Cảm giác liền mạch không đòi tải toàn bộ bản đồ lên quả cầu.
+## Checkpoint
 
-Hành động chính: vào rừng, xem dấu lạ, đặt lá bằng chọn-đặt hoặc kéo, xác nhận đào một lần rồi xem cutscene, thổi nến bằng chạm. Thư luôn mở từ menu. Quay máy/ẩn tab giữ checkpoint scene và beat, lúc tiếp tục chỉ phát lại beat chưa hoàn tất; tải lại về mốc có nghĩa gần nhất. Chuẩn hành vi chi tiết ở [GAME-FLOW.md](GAME-FLOW.md).
+LocalStorage key `ngot-birthday-v1`. Snapshot ổn định lưu lựa chọn âm thanh/chuyển động, scene, thoại và semantic flags. Animation đang chạy được encode về mốc ổn định: travel về đầu cảnh đích; enter/placeLeaf/cross/dig/celebrate về điểm bắt đầu beat chưa commit. Placement đang chạy về selected/ready và yêu cầu đặt lại, không được khôi phục thành cầu đã đặt. Reload không lưu frame hay tự cấp lại phần thưởng. Dữ liệu lỗi hoặc mâu thuẫn bị loại, ứng dụng về orbit. Storage bị chặn không làm mất đường chơi hoặc đọc thư.
 
-Nhân vật ưu tiên sprite 2D giữ nét và tỉ lệ theo reference chính thức đã duyệt. Không tự biến nhân vật thành mô hình thú bông 3D. Đạo cụ/địa hình dựng bằng code với nét viền và shading nhẹ thống nhất; sprite nhân vật không nhận ánh sáng vật lý làm đổi màu bản gốc. Sprite sheet/pose chuyển động phải được duyệt riêng, không coi ảnh reference đứng yên là animation hoàn chỉnh.
+## Render và tài nguyên
 
-Chưa cần React, router, backend, cơ sở dữ liệu, vật lý toàn phần hoặc WebGPU. Nhiều scene được nối có chủ ý thay cho bản đồ đi tự do. Dùng ít pose nhưng đúng biểu cảm; không squash khuôn mặt quá mức. Tạo hình still hiện tại được chấp nhận; chuyển động không được làm thay đổi tỉ lệ hoặc mảng màu.
+Sphere mở đầu và landscape là hai cây scene riêng, không ghép hành trình lên mặt cầu. Ba PNG chính thức được crop bỏ tên ở runtime (247×273, 247×277, 247×357); không phải sprite sheet đi bộ. World hiện giới hạn DPR 1.6 và delta 0.05 s. Đây là cấu hình, chưa chứng minh FPS trên iPhone.
 
-## Render và nền tảng
+Worker world đang bổ sung back texture bằng code và kiểm tra choreography ở `tests/choreography.test.ts`. Các hướng nhìn mới và động tác cần được xem trên bản render; việc có file test chưa xác nhận test đó đã chạy hoặc back art đã được duyệt. Front-view PNG đã chấp nhận không tự cấp approval cho hình vẽ lưng mới.
 
-Đề xuất WebGLRenderer theo tài liệu phiên bản Three.js được pin tại lúc scaffold. Dùng mesh đơn giản, sprite có alpha, ánh sáng ít và bóng giả khi phù hợp. Chất lượng có mức thấp; giới hạn DPR là mục tiêu triển khai, số cụ thể phải đo trên thiết bị. Khi tab ẩn dừng công việc không cần thiết, khi trở lại không để animation nhảy vì delta quá lớn.
+Nunito Việt/Latin đóng gói từ `@fontsource/nunito`. Không tải nhạc; mặc định sound OFF. Nút thư có tại menu, portrait, loading, fallback và pause. Khi tạo world thất bại hoặc quá thời gian chờ, shell có đọc thư/retry; context loss cũng có màn phục hồi.
 
-Gate dọc chỉ hiển thị hướng dẫn; không dùng CSS xoay cả trang giả landscape, không phụ thuộc Fullscreen API hoặc khóa hướng máy. Khung ngang phải tính phần khuyết màn hình và thanh trình duyệt. Chuyển dọc/ngang không làm mất tiến trình.
+## Build và hosting
 
-## Git và Netlify
-
-`main` giữ bản đã kiểm tra. Khi triển khai dùng nhánh tính năng nếu có thay đổi song song. Commit lockfile; không commit node_modules, dist, khóa truy cập hoặc dữ liệu runtime của workflow.
-
-Đích Netlify đề xuất: build `npm run build`, publish `dist`, kết nối repo private qua tài khoản của người dùng. GitHub private không tự làm URL Netlify riêng tư. Chưa có kết nối Netlify hay deployment nào được xác nhận.
-
-## Gói công việc sau khi duyệt
-
-1. Sau khi duyệt truyện, Manager lập lát triển khai và interface. Worker nền tảng sở hữu runtime/story/UI; worker mỹ thuật sở hữu scene/nhân vật theo file ownership tách biệt.
-2. Chỉ song song khi file ownership tách được; app state và tích hợp thuộc một owner tại từng thời điểm.
-3. Lát đầu phải chơi từ rừng qua thác được với thoại, chuyển cảnh, đặt lá và pause/resume; sau đó hoàn tất orbit, nhà, đào bánh và picnic. Manager kiểm tra canonical CI, đăng ký review có evidence, chạy journey và giữ danh sách lỗi/giới hạn còn lại.
-
-CI ứng dụng được thiết lập khi có scaffold và lệnh build/lint/test thật. Giai đoạn mock hiện tại không chứng minh WebGL hoặc runtime iOS.
+Manifest/lockfile pin Three 0.186.1, Vite 8.3.5, TypeScript 7.0.2, Vitest 5.0.5. `npm run lint` là `tsc --noEmit`; `npm test` là `vitest run`; `npm run build` là `vite build`. Netlify build `npm run build`, publish `dist`, Node 22 (tối thiểu 22.12 cho công cụ hiện tại). Các controls/CI do Manager quản lý, không suy trạng thái enforcement từ kiến trúc này.

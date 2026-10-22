@@ -3,7 +3,7 @@ export const sceneIds = ['orbit', 'forest', 'trail', 'waterfall', 'cottage', 'di
 export type SceneId = (typeof sceneIds)[number];
 export type CharacterId = 'chiikawa' | 'hachiware' | 'usagi';
 export type ToyId = CharacterId | 'stars' | 'leaf' | 'tin';
-export type AnimationKind = 'enter' | 'cross' | 'dig' | 'celebrate';
+export type AnimationKind = 'enter' | 'travel' | 'placeLeaf' | 'cross' | 'dig' | 'celebrate';
 
 export interface GameState {
   scene: SceneId;
@@ -39,4 +39,11 @@ export interface World {
   dispose(): void;
 }
 
-export type WorldFactory = (container: HTMLElement, emit: (action: GameAction) => void) => Promise<World>;
+export interface WorldCue {
+  token: number;
+  text: string;
+  speaker?: CharacterId;
+  scene: SceneId;
+}
+
+export type WorldFactory = (container: HTMLElement, emit: (action: GameAction) => void, present?: (cue: WorldCue) => void) => Promise<World>;

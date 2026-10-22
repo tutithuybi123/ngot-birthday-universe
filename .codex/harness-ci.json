@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "base": "67c9a530c46ce9cc828aeac7358707a455fd61dd",
+  "require_review": true,
+  "stages": [
+    {
+      "name": "comment-lint",
+      "argv": [
+        "{python}",
+        "{guard}",
+        "--repo",
+        "{repo}",
+        "--base",
+        "{base}"
+      ]
+    },
+    {
+      "name": "worktree-lint",
+      "argv": [
+        "{python}",
+        "{guard}",
+        "--repo",
+        "{repo}",
+        "--worktree"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "{npm}",
+        "run",
+        "lint"
+      ]
+    },
+    {
+      "name": "test",
+      "argv": [
+        "{npm}",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "{npm}",
+        "run",
+        "build"
+      ]
+    }
+  ]
+}

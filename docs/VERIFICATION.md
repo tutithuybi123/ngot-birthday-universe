@@ -1,81 +1,84 @@
 # Kiểm chứng và giới hạn
 
-## Giai đoạn hiện tại: thiết kế
+Cập nhật 22/10/2026 cho game tám cảnh đã được duyệt. Phân biệt kết quả lệnh đã chạy và journey trình duyệt cần evidence riêng.
 
-### Thiết kế game tám cảnh mới — chưa có runtime
+## Kết quả worker đã chạy
 
-Người dùng chấp nhận ba nhân vật trong bản mock trước và yêu cầu tuyến truyện mới. [STORYBOARD.md](STORYBOARD.md) có thoại, hành động và cutscene; [GAME-FLOW.md](GAME-FLOW.md) có chuyển cảnh, input và checkpoint. Manager đối chiếu thiết kế; không dùng ảnh render năm khung để chứng minh game mới. Các journey dưới đây chỉ là acceptance dự kiến, chưa chạy:
-
-| Entry/hành động | Kết quả cần quan sát khi có bản chạy |
-| --- | --- |
-| Để orbit quay một vòng rồi chạm bất kỳ phần cầu đang thấy | Không thấy địa điểm nhiệm vụ hoặc bánh ở mọi góc; vào cùng scene rừng, không phải chờ hotspot quay tới |
-| Gặp ba bạn, đọc từng câu rồi chạm Tiếp | Ngọt được gọi trực tiếp; Hachiware dẫn dắt, Chiikawa biểu cảm dè dặt, Usagi phản ứng ngắn; một tap không nuốt nhiều dòng |
-| Theo dấu, tới thác; chọn lá rồi điểm đặt | Lá bắc qua hồ nông trên hai phiến đá; cả nhóm qua an toàn; kéo là cách thay thế, không bắt buộc |
-| Tới nhà, xem dấu lạ, xác nhận Đào cùng nhau | Chưa lộ bánh trước scene dig; cutscene đào/phủi hộp/mở nắp chạy một lần, sau đó giữ reveal |
-| Bỏ qua cutscene rồi chạm nhanh nhiều lần | Dừng ở reveal ổn định, không bỏ mất sinh nhật hoặc nhân đôi hiệu ứng; tap lúc chuyển cảnh không xếp hàng |
-| Xoay dọc hoặc ẩn tab lúc qua lá/đào rồi quay lại | Giữ mốc, chạm Tiếp tục chỉ phát lại beat chưa hoàn tất; không lặp cue đã commit |
-| Tải lại giữa chuyến; chọn chơi lại cuối truyện | Tải về checkpoint có nghĩa; chơi lại về rừng, có nút riêng xem orbit |
-| Thổi nến bằng tap, vào freeplay | Không xin microphone; đọc được lời chúc, nghịch sao/lá/nhân vật và hộp; không tự thoát cảnh |
-| Mở menu lời nhắn từ rừng, rotate gate hoặc WebGL fallback | Lời nhắn luôn đọc được, đóng lại không làm nhảy scene |
-
-Không có build app hoặc thiết bị iPhone để xác nhận các kết quả này ở lượt thiết kế. Quy trình Launch/Doctor/Drive/Evidence/Cleanup/Helpers bên dưới sẽ cập nhật selectors và lệnh thật khi scaffold tồn tại.
-
-### Vòng sửa Chiikawa
-
-Bộ mock vòng trước là storyboard năm cảnh với reference nhân vật chính thức. Ảnh bộ bốn concept bên dưới được giữ như evidence lịch sử của phản hồi chưa giống; các kiểm tra năm khung cũng không phải evidence cho game tám cảnh mới.
-
-- Manager đã xem đủ năm cảnh trên HTTP local; trang duyệt ở `http://127.0.0.1:4173/mockups/`. Server hiện chỉ phục vụ thư mục `docs`, không phục vụ repository metadata.
-- Ảnh bản sửa: `docs/mockups/previews/revision-board.png`; số đo layout: `docs/mockups/previews/revision-layout.json`.
-- Đã kiểm tra viewport desktop 1280×800, ngang 844×390 và dọc 390×844; đây là browser desktop đổi kích thước, không phải iPhone thật.
-- Ba PNG reference có URL và SHA-256; giữ nguyên byte, khung SVG chỉ lấy vùng nhân vật. Bản đứng yên này chưa chứng minh biểu cảm, đi bộ hoặc động tác.
-- Nghiên cứu chỉ bao gồm nguồn đã nêu trong hai báo cáo, không phải toàn bộ manga/anime.
-- Chưa có Three.js, camera zoom thật, gameplay, audio hoặc deployment. Mục “Drive” bên dưới dành cho app sau này, chưa chạy.
-
-Mock HTML là bố cục tĩnh để chọn phương án. Việc mở được mock và xem bố cục chỉ chứng minh artifact thiết kế render được trên trình duyệt đã dùng. Không chứng minh Three.js, raycast, âm thanh, iOS hoặc Netlify.
-
-### Lịch sử kiểm tra bộ bốn concept đầu ngày 22/10/2026
-
-- Mở mock qua HTTP local trong Codex in-app browser; xem đủ bốn bố cục.
-- Đo viewport 1280×800, 844×390 và 390×844: đủ bốn scene, không có tràn ngang ở document. Đây là thay đổi viewport trình duyệt desktop, không phải thử trên iPhone.
-- Không có tài nguyên bên ngoài trong mock; các liên kết điều hướng A/B/C/D là anchor nội bộ.
-- Ảnh render: `docs/mockups/previews/desktop-board.png`; số đo: `docs/mockups/previews/layout-check.json`.
-- Lúc kiểm tra bộ đầu, server chỉ phục vụ `docs/mockups` ở `127.0.0.1:4173`; sau đó đã được thay bằng server `docs` nêu ở vòng sửa. Có thể mở file HTML trực tiếp khi server đã dừng.
-- Chưa có package manifest, app source hoặc pipeline build ứng dụng. Không coi check thiết kế là lint/test/build production.
-
-## Quy trình dành cho bản chính — CHƯA CHẠY
-
-### Launch
-
-Sau khi có scaffold: cài dependency theo lockfile, chạy lệnh development đã định nghĩa trong package.json; kiểm tra cả build production trên HTTP. Ghi commit và URL Netlify preview. Không coi mở file HTML trực tiếp là smoke test production.
-
-### Doctor
-
-Kiểm tra renderer hỗ trợ trên thiết bị; đường dẫn sprite/font/audio; lỗi console; kích thước viewport thật; DPR; safe area; nhạc bị chặn cần thao tác; cảnh báo WebGL/context loss. Khi thiếu WebGL cần lời nhắn và cách đọc lời chúc.
-
-### Drive
-
-| Hành trình | Hành động | Kết quả quan sát được |
+| Lệnh | Exit | Evidence quan sát |
 | --- | --- | --- |
-| iPhone dọc | Mở link | Thấy lời mời xoay; không có nội dung bị cắt không thể thoát |
-| iPhone ngang | Xoay máy rồi vào chơi | Canvas vừa vùng dùng được, chữ/nút không dưới notch hoặc home indicator |
-| Đổi hướng giữa chừng | Nghịch cảnh, xoay dọc rồi ngang | Tiến trình giữ nguyên, input hoạt động tiếp, chỉ một vòng lặp render |
-| Chạm và kéo | Chạm nhân vật; kéo scene | Mỗi thao tác có phản hồi; kéo không vô tình chọn vật thể |
-| Điều ước | Thực hiện tương tác chính hoặc mở lời chúc trực tiếp | Đến đúng lời chúc; có đóng, mở lại và chơi lại |
-| Âm thanh nếu có | Vào chơi, mute/unmute, rời tab và quay lại | Không tự hứa autoplay; có thể chơi dù audio thất bại |
-| PC | Cửa sổ thường và thu hẹp, dùng chuột/phím | Không hiện gate điện thoại; thao tác chính dùng được bằng controls/phím |
-| Tải lại | Refresh URL production | Asset không 404, không phụ thuộc cache development |
-| Khả năng đọc | Giảm chuyển động, zoom chữ, tắt WebGL giả lập | Còn đường đọc lời chúc; không bị khóa sau animation |
+| `npm install` | 0 | 46 package, audit 0 vulnerabilities |
+| `rtk bypass npm test` | 0 | 2 file, 10 test pass: leaf gate, travel lock, stale/duplicate token/replay, dig skip reveal, pause, đủ tuyến tới freeplay, checkpoint hợp lệ/lỗi/mâu thuẫn và interrupted enter |
+| `rtk bypass npm run lint` | 0 | TypeScript `tsc --noEmit` |
+| `rtk bypass npm run build` | 0 | `dist/index.html`, JS/CSS và Nunito self-host; JS khoảng 613 kB trước gzip, cảnh báo chunk >500 kB |
 
-DOM selector, điều khiển bàn phím chính xác và tác vụ lệnh sẽ được điền theo implementation; đây chưa phải procedure đã chạy.
+Test travel lock và checkpoint mâu thuẫn được quan sát fail trước khi sửa, sau đó pass. Lần test đầu fail do story module chưa tồn tại; lần build đầu fail do world adapter chưa tích hợp. `npm run lint` ban đầu bị RTK trả output lỗi parse ESLint; bypass cho kết quả TypeScript thật. Đây không phải browser/runtime proof. Số package/chunk là snapshot lượt chạy, có thể đổi khi Manager tích hợp sửa tiếp.
 
-### Evidence
+Trong vòng sửa causal story/caption tiếp theo, worker chạy `rtk bypass npm test` exit 0 với 12 test. Hai ca mới kiểm tra một xác nhận cottage nối vào excavation và cue chỉ hợp lệ trong token đang chạy (giữ qua pause, từ chối sau kết thúc/replay); đã quan sát fail trước implementation. Sau khi world callback tích hợp, `rtk bypass npm run lint` và `rtk bypass npm run build` cũng exit 0; build snapshot này có JS 618.62 kB, gzip 159.78 kB. Journey/choreography vẫn cần Manager xem chuyển động thật trên cùng revision.
 
-Lưu build log, phiên bản thiết bị/iOS/trình duyệt, ảnh hoặc video journey và lỗi console gắn với cùng revision. Desktop hoặc giả lập kích thước iPhone không thay thế kiểm tra iPhone thật. Mục tiêu đề xuất để đo: tải đầu gọn, thao tác phản hồi ngay, hoạt ảnh ổn định trên thiết bị mục tiêu; chưa có số FPS/MB nào được xác nhận.
+Vòng sửa đặt lá: `rtk bypass npm test` exit 0, 14 progression/checkpoint test pass. Đã quan sát 3 failure trước sửa vì leaf lập tức thành `placed`. Nay cả raycast `leafPlace` và primary tạo `placeLeaf` giữ selected, từ chối crossing/next/skip/token cũ, commit placed chỉ khi token đúng kết thúc; checkpoint giữa placement trở lại selected. `rtk bypass npm run lint` và `rtk bypass npm run build` exit 0; JS snapshot 620.32 kB, gzip 160.25 kB. Đây là snapshot trước các thay đổi back-view/code choreography tiếp theo.
 
-### Cleanup
+World hiện có `src/world/choreography.ts`, `tests/choreography.test.ts` và back texture sinh bằng code đang được sửa. Chưa ghi nhận kết quả chạy các ca mới trong tài liệu này. Cần test thực và video đúng revision cho quay lưng/đi qua cầu/đáp chân/tin–cake placement, không suy pass từ sự tồn tại file hoặc kết quả 14 test story ở trên.
 
-Dừng server tạm sau phiên kiểm tra, đóng helper không còn dùng, giữ asset người dùng gốc và không đưa công cụ tải tạm vào repo.
+## Trạng thái chưa xác nhận
 
-### Helpers
+Người dùng vừa báo nhiều lỗi logic và animation thiếu tự nhiên. Choreography và thoại dẫn dắt đang được sửa; mọi journey cần chạy lại trên revision sau sửa. Các kết quả worker ở trên chỉ thuộc snapshot trước vòng này.
 
-Ưu tiên công cụ browser sẵn có; chỉ thêm Playwright hoặc helper vào repo khi có journey thật cần tự động hóa. Canonical lint/test/build và CI GitHub sẽ được cấu hình cùng scaffold, kiểm tra guard chấp nhận ca hợp lệ và từ chối ca lỗi thật. Chưa có enforcement ứng dụng tại giai đoạn thiết kế.
+Không dùng kiểm tra mock cũ để chứng minh game mới. Worker chưa chạy journey trình duyệt mới hoặc iPhone thật. Art/motion cần duyệt qua render; ảnh still không chứng minh walk animation. Netlify chưa có URL/live deployment được báo xác nhận. Không có FPS, tuổi máy iPhone tối thiểu hoặc mức tải thực tế được đo.
+
+## Launch
+
+Dùng Node >=22.12, cài theo lockfile:
+
+```powershell
+npm ci
+npm run lint
+npm test
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật từ terminal. Ghi revision và worktree trước khi drive; build phải tương ứng source được xem. Dùng HTTP thay file URL. Netlify dùng build `npm run build`, publish `dist`, Node22 theo `netlify.toml`; account/access và quyền public/private cần kiểm tra riêng.
+
+## Doctor
+
+- Ghi viewport, coarse/fine pointer, DPR, trình duyệt và thiết bị thật. Kiểm tra console và Network có sprite/font tải thành công.
+- Canvas ở `#world canvas`; shell loading `.loading-screen`, lỗi `.fallback-screen`, dọc `.portrait-screen`, pause `.resume-screen`.
+- Kiểm tra WebGL tạo được renderer. Chặn asset hoặc WebGL để thử đường lỗi; phải còn Đọc lời chúc và Thử mở lại, không spinner vô hạn.
+- Kiểm tra settings mặc định âm OFF; tone chỉ sau gesture. Không có yêu cầu microphone, nhạc ngoài hoặc đăng nhập.
+- `localStorage` có key `ngot-birthday-v1`; storage không khả dụng hoặc dữ liệu hỏng phải không crash.
+
+## Drive
+
+Bảng dưới là procedure theo implementation; chưa được worker chạy. Manager bổ sung kết quả và artifact thật sau drive, không đánh dấu pass theo việc có selector.
+
+| Journey | Entry/control | Kết quả cần quan sát |
+| --- | --- | --- |
+| Orbit | `#world canvas` hoặc `.story-area .primary` / Ghé thăm | Cầu có che khuất phía sau, đất/mây lệch tốc độ; không thấy nhà/thác/bánh/tuyến nhiệm vụ khi quay; cùng vào rừng |
+| Rừng và lối mòn | `.story-area .primary`, Enter/Space khi focus ngoài control | Hiện nguyên từng câu, gọi Ngọt; tap đúp không nuốt nhiều dòng; controls khóa trong travel |
+| Cầu lá | Chọn lá → Đặt lá → chờ `placeLeaf` → Qua thôi hoặc raycast vật tương ứng | Trong lúc lá bay không được qua; chỉ báo đặt vững sau completion, hai đầu tựa hai đá; nhóm qua hồ nông, không xuống dòng thác |
+| Nhà và đào | Đọc thoại/tờ giấy → Đào cùng nhau | Không kể thìa rơi khi chưa có thìa trên sân khấu; không có bánh trước reveal; một xác nhận nối travel tới đào hộp kín, phủi sạch rồi mở |
+| Thời điểm lời thoại | Đọc trail trước khi rời cảnh, đọc cottage trước đào | Quả sồi được mô tả đang thấy, không kể đã lăn trước animation; câu chữ không khẳng định động tác/vật thể chưa hiện |
+| Skip | `.skip` chỉ hiện khi animation dig | Dừng đúng dig reveal, còn đủ thoại reveal, không tự đến picnic |
+| Sinh nhật | Tới picnic → đọc lời chúc → Thổi nến → Ở lại chơi | Không xin microphone; sau vỗ tay vẫn chờ xác nhận, tới freeplay không tự rời |
+| Freeplay | `[data-toy="stars"]`, `leaf`, `tin`, ba tên nhân vật hoặc canvas | Phản ứng riêng; lá nhỏ bên khăn độc lập cầu lá ở thác |
+| Menu và bàn phím | `.menu-button`, Esc, Tab, `.continue`, `.quick` | Focus rõ; Xem nhanh chỉ bỏ thoại cảnh hiện tại; tiếp tục không phát input tồn đọng |
+| Thư mọi ngả | `.open-letter`, `.portrait-letter`, `.loading-letter`, `.fallback-letter`, `.resume-letter` | `.letter-dialog` đọc/scroll/đóng được, không cần thắng game, không tự nhảy scene |
+| Pause chồng nhau | Menu/thư + ẩn tab; portrait giữa cross/dig | Không lý do nào gỡ pause của lý do khác; quay lại phải Tiếp tục; đúng dòng/beat, không nhân đôi cue |
+| Reload | Refresh giữa thoại, leaf selected/placed, dig chạy và reveal | Mốc ổn định hợp nghĩa; beat chưa commit có thể phát lại từ đầu, beat đã commit không phát lại |
+| Replay | `.replay` và `.orbit` trong menu | Chơi lại từ forest hoặc orbit riêng; callback token cũ không làm tiến trình mới nhảy cảnh |
+| Context lỗi | Mất/khôi phục context hoặc chặn tạo WebGL | Màn phục hồi rõ, đọc thư/retry được; context hồi cần explicit resume |
+| Reduced motion | `.motion` / hệ điều hành trước mở trang | Quả cầu đứng mặc định, chuyển cảnh êm; không bỏ thoại/hành động |
+
+Chạy khung PC thường, desktop 844×390 và 390×844. Muốn kiểm tra portrait gate trong giả lập phải mô phỏng coarse pointer; thay size đơn thuần trên desktop fine-pointer không bật gate. Sau đó thử iPhone Safari và Chrome thật, notch/home indicator/browser bars, xoay máy, cuộc gọi hoặc rời tab. Desktop emulation không thay thế iPhone proof.
+
+## Evidence
+
+Lưu log lệnh cùng exit, revision, screenshot/video theo scene và viewport, console/network errors, phiên bản OS/browser. Gắn evidence với cùng revision/source đã build; ghi từng kết quả pass/fail/unverified. Ảnh mock lịch sử ở `docs/mockups/previews/` chỉ chứng minh mock lịch sử. Không khẳng định art được duyệt, âm chạy trên iPhone, FPS hoặc deployment nếu chưa quan sát.
+
+## Cleanup
+
+Dừng đúng process/session preview do phiên kiểm tra tạo khi không còn cần; không dừng server khác hoặc xóa asset gốc. Nếu giữ preview để người dùng mở, ghi URL/port và cách dừng session. Khôi phục chặn asset/context mô phỏng, xóa riêng checkpoint thử khi cần chạy từ đầu. Không đưa cache, `node_modules`, `dist` hoặc helper tạm vào Git.
+
+## Helpers
+
+Dùng công cụ browser sẵn có và control công khai, không thêm phím developer nhảy cảnh. Các test Vitest gọi public reducer/checkpoint. Thử lại từ đầu bằng menu Xem lại hành tinh, hoặc xóa riêng key checkpoint trong môi trường test; không clear toàn bộ storage tùy tiện. Controls canonical CI/review do Manager quản lý; xem config/log hiện tại thay vì suy enforcement từ tài liệu. Nếu RTK làm output sai định dạng, `rtk bypass` dùng để lấy output thật theo RTK.md.

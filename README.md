@@ -1,35 +1,48 @@
-# Vũ trụ sinh nhật của Ngọt
+# Chuyến phiêu lưu sinh nhật của Ngọt
 
-Một quà sinh nhật tương tác nhỏ theo chủ đề Chiikawa ngoài vũ trụ. Stack đã duyệt: Vite + TypeScript thuần + Three.js. Điện thoại chơi ngang; PC dùng cửa sổ trình duyệt bình thường. Mục tiêu hoàn thành chậm nhất 24/10/2026.
+Game sinh nhật tám cảnh bằng Vite, TypeScript thuần và Three.js. Người dùng đã duyệt truyện và tạo hình still của ba nhân vật ngày 22/10/2026; implementation đã có và build local thành công. Mỹ thuật chuyển động, iPhone thật và Netlify chưa được xác nhận nghiệm thu.
 
-## Hiện trạng
+Phản hồi mới nhất chỉ ra nhiều lỗi animation và logic chưa tự nhiên. Choreography và độ rõ nguyên nhân/hành động đang được sửa; không coi tuyến chơi hiện có là trải nghiệm hoàn tất.
 
-Giai đoạn thiết kế game theo cốt truyện: người dùng đã chấp nhận tạo hình ba nhân vật. Hướng mới là hành tinh cầu quay giấu toàn bộ bất ngờ → rừng → lối mòn → thác/cầu lá → nhà → cutscene đào hộp bánh → picnic → chơi tự do. Hai agent thiết kế riêng kịch bản và luồng chơi; Manager tích hợp để người tạo quà duyệt. Chưa có ứng dụng Three.js hoặc bản Netlify được triển khai.
+## Chơi
 
-## Tài liệu
+`orbit → forest → trail → waterfall → cottage → dig → picnic → freeplay`
 
-- [Mock năm khung của vòng trước](docs/mockups/index.html)
-- [Brief và lựa chọn concept](docs/DESIGN-BRIEF.md)
-- [Cấu trúc mã đề xuất](docs/ARCHITECTURE.md)
-- [Nghiên cứu tài liệu chính thức](docs/TECHNICAL-RESEARCH.md)
-- [Kế hoạch kiểm chứng](docs/VERIFICATION.md)
-- [Thông tin sản phẩm đã chốt](PRODUCT.md)
-- [Câu chuyện và hành động từng cảnh](docs/STORYBOARD.md)
-- [Luồng chơi, camera và tương tác của game mới](docs/GAME-FLOW.md)
-- [Nghiên cứu tính cách](docs/research/CHIIKAWA-CANON.md)
-- [Nghiên cứu tạo hình](docs/research/CHIIKAWA-ART.md)
-- [Theo dõi phản hồi cần duyệt](docs/REVISION-TRACKER.md)
+Chạm hành tinh để ghé rừng, đọc lời mời, theo dấu, chọn và đặt lá làm cầu, khám phá căn nhà rồi đào chiếc hộp kín. Bánh chỉ xuất hiện ở cuối cutscene sau khi hộp được phủi sạch và mở ra. Thổi nến bằng nút, sau đó có thể ở lại nghịch sao giấy, lá nhỏ, hộp bánh và ba người bạn.
 
-[Ảnh bộ mock đầu đã bị phản hồi](docs/mockups/previews/desktop-board.png) · [Số đo layout cũ](docs/mockups/previews/layout-check.json)
+Hành tinh mở đầu là mesh cầu thật với lớp mây quay khác tốc độ; không có nhà, thác, bánh hoặc tuyến nhiệm vụ trên bề mặt. Các cảnh mặt đất được dựng riêng bằng code. Nhân vật dùng PNG chính thức đã chấp nhận, crop bỏ nhãn, giữ tỉ lệ; chuyển động bằng transform ảnh still, chưa có sprite sheet đi bộ vẽ riêng.
 
-[Ảnh storyboard sửa](docs/mockups/previews/revision-board.png) · [Số đo layout bản sửa](docs/mockups/previews/revision-layout.json)
+Điện thoại dùng khung ngang. Thiết bị có con trỏ thô ở khung dọc hiện lời mời xoay và vẫn đọc được thư. PC dùng cửa sổ thường. Enter/Space thực hiện thao tác chính khi focus ngoài control; Esc mở menu; Tab dùng các nút DOM. Chạm đúp và thao tác trong chuyển cảnh bị chặn, không xếp hàng.
 
-Mở file `docs/mockups/index.html` bằng trình duyệt để xem mock lịch sử. Các ảnh và số đo ở trên chứng minh vòng mock trước hiển thị được; chúng không đại diện cho game tám cảnh mới hoặc chứng minh animation.
+Âm thanh mặc định tắt. Bật trong menu phát âm sine nhẹ từ Web Audio sau thao tác; không có bài nhạc hoặc file audio được cung cấp. Lời chúc mặc định chung, không chữ ký, sửa tại [src/content.ts](src/content.ts). Thoại nằm ở [src/story/script.ts](src/story/script.ts).
 
-## Mốc tiếp theo
+## Chạy local
 
-Duyệt kịch bản tám cảnh và luồng tương tác mới; sau đó lập kế hoạch triển khai và dựng một lát chơi từ rừng đến thác để kiểm tra nhân vật, thoại, chuyển cảnh và thao tác lá. Tạo hình hiện tại giữ nguyên. Lời chúc/chữ ký/nhạc chưa được cung cấp. Không tự coi ngày 24 là ngày sinh nhật.
+Dùng Node 22.12 trở lên; Netlify chọn Node 22.
 
-## Bảo mật nội dung cá nhân
+```powershell
+npm ci
+npm run dev
+```
 
-Repo GitHub mặc định private. Git không chứa khóa truy cập hoặc dữ liệu runtime của workflow. URL Netlify có chính sách truy cập riêng; private source không đồng nghĩa private website.
+```powershell
+npm run lint
+npm test
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Mở URL do terminal in ra. `lint` chạy TypeScript; `test` chạy Vitest; build xuất `dist`. Không mở `index.html` bằng file URL để chơi production. Dependency được pin trong manifest/lockfile, font Nunito Việt/Latin được self-host trong build.
+
+## Netlify
+
+[netlify.toml](netlify.toml) đặt build `npm run build`, publish `dist`, Node `22`. Kết nối repo qua tài khoản Netlify hoặc tải thư mục `dist` lên giao diện deploy sau khi build. Chưa có URL deployment được xác nhận. Repo GitHub private và quyền truy cập website là hai cấu hình riêng.
+
+## Tài liệu và evidence
+
+- [Sản phẩm hiện tại](docs/PRODUCT.md), [kiến trúc](docs/ARCHITECTURE.md), [quy trình kiểm chứng](docs/VERIFICATION.md).
+- [Storyboard đã duyệt](docs/STORYBOARD.md), [luồng chơi](docs/GAME-FLOW.md), [kế hoạch triển khai](docs/superpowers/plans/2026-10-22-birthday-game.md).
+- [Visual system](DESIGN.md), [revision tracker](docs/REVISION-TRACKER.md), [nghiên cứu tạo hình](docs/research/CHIIKAWA-ART.md).
+- Mock lịch sử ở [docs/mockups/index.html](docs/mockups/index.html); không dùng ảnh mock để chứng minh runtime mới.
+
+Worker đã chạy thành công `npm install`, 10 test, TypeScript và production build ngày 22/10/2026. Browser journey của Manager phải có evidence riêng; không suy kiểm chứng iPhone từ desktop đổi viewport. Build hiện có cảnh báo JS chunk lớn hơn 500 kB.

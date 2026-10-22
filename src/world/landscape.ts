@@ -1,0 +1,135 @@
+import * as THREE from 'three';
+import type { SceneId } from '../contracts';
+import { card, ellipse, ink, shadow, texture } from './resources';
+import { cake, cottage, leaf, shovel, star, tin } from './props';
+
+export interface Landscape {
+  root: THREE.Group;
+  features: Record<string, THREE.Object3D>;
+  bridge: THREE.Mesh;
+  water: THREE.Group;
+  gift: ReturnType<typeof tin>;
+  cake: THREE.Group;
+  shovel: THREE.Mesh;
+  stars: THREE.Mesh[];
+  toyLeaf: THREE.Mesh;
+  setScene(scene: SceneId): void;
+}
+
+function treeTexture(): THREE.CanvasTexture {
+  return texture((c) => {
+    c.fillStyle = '#b89971'; c.beginPath(); c.moveTo(207, 960); c.bezierCurveTo(246, 714, 174, 490, 194, 207); c.lineTo(300, 207); c.bezierCurveTo(276, 527, 297, 793, 337, 969); c.quadraticCurveTo(282, 951, 260, 927); c.quadraticCurveTo(228, 977, 174, 986); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#927756'; c.lineWidth = 5; c.beginPath(); c.moveTo(239, 872); c.quadraticCurveTo(263, 650, 226, 431); c.moveTo(276, 809); c.quadraticCurveTo(265, 707, 282, 591); c.stroke(); c.strokeStyle = ink;
+    for (let i = 0; i < 21; i++) {
+      const a = i * 2.4; const radius = 100 + (i % 3) * 32;
+      ellipse(c, 256 + Math.cos(a) * radius, 220 + Math.sin(a) * radius * 0.72, 84 + (i%4)*5, 80, ['#8fac75','#9cba81','#adc88d','#bbcf96'][i%4]);
+    }
+    c.strokeStyle = '#78985f'; c.lineWidth = 5;
+    for (let i=0;i<20;i++) { const x=70+(i*73)%360; const y=90+(i*41)%290; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+12,y+13,x+25,y+2); c.stroke(); }
+  }, 512, 1024);
+}
+
+function groundPath(): THREE.Mesh {
+  const shape = new THREE.Shape();
+  shape.moveTo(-2.3, 7); shape.bezierCurveTo(-6, 2, 2, -1, 0.2, -12); shape.lineTo(2.7, -12); shape.bezierCurveTo(5, -2, -0.7, 0, 3.2, 7); shape.closePath();
+  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshBasicMaterial({ color: '#e6d7a7', side: THREE.DoubleSide }));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.012;
+  return mesh;
+}
+
+function grassTexture(): THREE.CanvasTexture {
+  return texture((c) => {
+    c.strokeStyle = '#79945f'; c.lineWidth = 8;
+    for(let i=0;i<5;i++) { const x=110+i*65; c.beginPath(); c.moveTo(x-33,390); c.quadraticCurveTo(x-35,320,x-40,270); c.lineTo(x,360); c.lineTo(x+18,245); c.lineTo(x+42,381); c.stroke(); }
+    for(const [x,y] of [[110,200],[360,240]]) { for(let j=0;j<5;j++) ellipse(c,x+Math.cos(j*1.256)*24,y+Math.sin(j*1.256)*24,19,18,'#fff6d9'); ellipse(c,x,y,12,12,'#dab77b'); }
+  });
+}
+
+function rock(): THREE.Mesh {
+  const mesh = card(texture((c) => { c.beginPath(); c.moveTo(50,357); c.quadraticCurveTo(34,153,178,135); c.quadraticCurveTo(354,78,458,281); c.quadraticCurveTo(488,389,332,411); c.quadraticCurveTo(102,434,50,357); c.fillStyle='#b4b9a1'; c.fill(); c.stroke(); c.strokeStyle='#8f9c85'; c.beginPath(); c.moveTo(116,309); c.quadraticCurveTo(219,205,369,267); c.stroke(); }), 1.75, 1.2);
+  mesh.position.y=0.35;
+  return mesh;
+}
+
+export function landscape(): Landscape {
+  const root = new THREE.Group();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120,100), new THREE.MeshBasicMaterial({color:'#c2d39b'}));
+  ground.rotation.x=-Math.PI/2; ground.position.z=-10;
+  root.add(ground,groundPath());
+  const treeMap=treeTexture();
+  for(let layer=0;layer<3;layer++) {
+    for(let i=0;i<10;i++) {
+      const height=9+((i*3+layer)%5);
+      const tree=card(treeMap,height/2,height);
+      tree.position.set((i-4.5)*3.9+(layer%2)*1.4,height/2,-7-layer*7);
+      tree.material = (tree.material as THREE.MeshBasicMaterial).clone();
+      (tree.material as THREE.MeshBasicMaterial).color.set(['#ffffff','#d4dfbe','#b9d0ad'][layer]);
+      root.add(tree);
+    }
+  }
+  for(const x of [-11,-8.2,8.6,11]) {
+    const tree=card(treeMap,6.5,13); tree.position.set(x,5.2,2); root.add(tree);
+  }
+  const grassMap=grassTexture();
+  for(let i=0;i<30;i++) {
+    const grass=card(grassMap,0.7+(i%3)*0.18,0.75);
+    grass.position.set(-11+((i*3.91)%22),0.32,-5+((i*1.7)%10));
+    if(Math.abs(grass.position.x)<4.5&&grass.position.z>0) grass.position.x+=5;
+    root.add(grass);
+  }
+  const dappleMap=texture((c)=> { for(let i=0;i<18;i++) ellipse(c,30+(i*113)%460,30+(i*79)%460,30+(i%4)*12,12+(i%3)*8,'#fff6c5',false); });
+  const dapple=card(dappleMap,25,20); dapple.rotation.x=-Math.PI/2; dapple.position.set(0,0.018,-2); (dapple.material as THREE.MeshBasicMaterial).opacity=0.26; root.add(dapple);
+  const features:Record<string,THREE.Object3D>={};
+  const crumbs=new THREE.Group();
+  for(let i=0;i<9;i++) { const bit=new THREE.Mesh(new THREE.DodecahedronGeometry(0.07+(i%3)*0.018,0),new THREE.MeshBasicMaterial({color:'#b58a5f'})); bit.position.set(Math.sin(i*2)*0.7,0.08,-i*0.65); crumbs.add(bit); }
+  crumbs.userData.action='primary'; features.crumbs=crumbs; root.add(crumbs);
+  const acorn=card(texture((c)=>{ ellipse(c,256,280,128,157,'#c49a6c'); ellipse(c,256,162,153,66,'#947652'); c.beginPath(); c.moveTo(256,96); c.quadraticCurveTo(252,44,285,41); c.stroke(); }),0.6,0.7); acorn.position.set(1.8,0.3,-1.4); crumbs.add(acorn);features.acorn=acorn;
+  const waterfall=new THREE.Group();
+  const cliff=card(texture((c)=> {
+    c.beginPath(); c.moveTo(30,500); c.lineTo(48,180); c.quadraticCurveTo(90,83,190,91); c.lineTo(219,33); c.lineTo(347,46); c.lineTo(450,137); c.lineTo(494,506); c.closePath(); c.fillStyle='#9fa994'; c.fill(); c.stroke();
+    for(let i=0;i<5;i++) { c.strokeStyle='#889680'; c.beginPath(); c.moveTo(80+i*90,180); c.lineTo(55+i*94,449); c.stroke(); }
+    c.fillStyle='#afd3cc'; c.beginPath(); c.moveTo(218,55); c.lineTo(338,58); c.bezierCurveTo(316,236,349,346,369,500); c.lineTo(196,500); c.bezierCurveTo(234,303,202,181,218,55); c.fill();
+    c.strokeStyle='#eef7e2'; c.lineWidth=7;
+    for(let i=0;i<5;i++) { c.beginPath(); c.moveTo(230+i*23,83); c.bezierCurveTo(213+i*27,220,260+i*10,280,222+i*29,470); c.stroke(); }
+    for(let i=0;i<9;i++) ellipse(c,175+i*27,492,40,18,'#e5eed5',false);
+  }),5.5,5.7); cliff.position.set(3.8,3,-6); waterfall.add(cliff);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:'#a4cdbe',transparent:true,opacity:0.9})); pool.rotation.x=-Math.PI/2; pool.scale.set(5.3,2,1); pool.position.set(0,0.04,-1.5); waterfall.add(pool);
+  const channelShape=new THREE.Shape();channelShape.moveTo(2.9,6.2);channelShape.lineTo(4.7,6.2);channelShape.bezierCurveTo(4.9,4.6,3.9,3.1,2.8,2.4);channelShape.lineTo(0.7,2.5);channelShape.bezierCurveTo(2.7,3.8,3.5,4.5,2.9,6.2);
+  const channel=new THREE.Mesh(new THREE.ShapeGeometry(channelShape,16),new THREE.MeshBasicMaterial({color:'#a4cdbe',side:THREE.DoubleSide}));channel.rotation.x=-Math.PI/2;channel.position.y=0.045;waterfall.add(channel);
+  const rippleMap=texture(c=>{c.strokeStyle='#e7f0d8';c.lineWidth=7;for(let i=0;i<4;i++){c.beginPath();c.ellipse(256,90+i*100,130,20,0,0,Math.PI);c.stroke();}});
+  const ripples=card(rippleMap,3.8,3);ripples.rotation.x=-Math.PI/2;ripples.position.set(2.1,0.065,-3.5);waterfall.add(ripples);
+  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:64},(_,i)=>new THREE.Vector3(Math.cos(i*Math.PI/32)*5.3,0.06,-1.5+Math.sin(i*Math.PI/32)*2))),new THREE.LineBasicMaterial({color:'#6d9280'})); waterfall.add(rim);
+  for(const z of [0.55,-3.55]) { const r=rock(); r.position.set(0,0.27,z); waterfall.add(r); }
+  const water=new THREE.Group();
+  const streakMap=texture((c)=> {c.strokeStyle='#f5f8e9'; c.lineWidth=9; c.beginPath(); c.moveTo(230,80); c.quadraticCurveTo(205,280,260,440); c.stroke();});
+  for(let i=0;i<7;i++) {const s=card(streakMap,0.4,1.4); s.position.set(3.18+(i%4)*0.42,1.5+(i%3)*1.3,-5.94); water.add(s); }
+  waterfall.add(water); features.waterfall=waterfall; root.add(waterfall);
+  const bridge=leaf(); bridge.rotation.x=-Math.PI/2; bridge.rotation.z=-0.07; bridge.position.set(2.7,0.1,0.2); bridge.userData.action='leafSelect'; waterfall.add(bridge);
+  const landing=rock(); landing.position.set(0,0.36,-3.55); landing.userData.action='leafPlace'; waterfall.add(landing); features.landing=landing;
+  const home=cottage(); home.position.set(-3.8,0,-4); home.scale.setScalar(0.58); features.home=home; root.add(home);
+  const clue=card(texture((c)=> { c.fillStyle='#fff1cc'; c.beginPath(); c.roundRect(84,62,350,390,14); c.fill(); c.stroke(); c.fillStyle='#dda6a8'; c.fillRect(130,188,250,175); c.strokeRect(130,188,250,175); c.fillStyle='#fff4df'; for(let y=0;y<3;y++) for(let x=0;x<4;x++) if((x+y)%2===0)c.fillRect(130+x*62.5,188+y*58,62.5,58); c.strokeStyle='#92a570'; c.beginPath(); c.moveTo(180,118); c.lineTo(205,154); c.lineTo(337,105); c.stroke(); }),1,1.1); clue.position.set(2,0.65,-0.7); clue.rotation.z=-0.18; clue.userData.action='primary'; features.clue=clue; root.add(clue);
+  const mound=card(texture((c)=> { ellipse(c,256,349,224,105,'#bd9d75'); for(let i=0;i<14;i++) ellipse(c,80+(i*77)%350,306+(i*39)%105,9,6,'#a58a63',false); ellipse(c,224,254,43,27,'#d7a0a0'); ellipse(c,294,254,43,27,'#d7a0a0'); }),3.3,1.3); mound.position.set(0,0.28,-0.5); features.mound=mound; root.add(mound);
+  const spade=shovel(); spade.position.set(1.55,0.7,-0.35); spade.rotation.z=-0.4; features.shovel=spade; root.add(spade);
+  const brush=card(texture(c=>{c.fillStyle='#c6a076';c.beginPath();c.roundRect(215,40,80,300,22);c.fill();c.stroke();c.fillStyle='#efe0b5';c.beginPath();c.roundRect(135,295,240,155,25);c.fill();c.stroke();c.lineWidth=4;for(let i=0;i<6;i++){c.beginPath();c.moveTo(159+i*37,335);c.lineTo(159+i*37,445);c.stroke();}}),0.38,0.7);features.brush=brush;brush.visible=false;root.add(brush);
+  const gift=tin(); gift.root.position.set(0,0,-0.7); gift.root.userData.toy='tin'; root.add(gift.root);
+  const birthdayCake=cake(); birthdayCake.position.set(0,0.6,-0.45); root.add(birthdayCake);
+  const cloth=card(texture((c)=> {c.fillStyle='#e0a7a5'; c.beginPath(); c.roundRect(9,9,494,494,20); c.fill(); c.stroke(); c.fillStyle='#fff0d7'; for(let y=0;y<7;y++)for(let x=0;x<7;x++)if((x+y)%2===0)c.fillRect(15+x*69,15+y*69,69,69);}),7.6,4.8); cloth.rotation.x=-Math.PI/2; cloth.position.set(0,0.035,0); features.cloth=cloth; root.add(cloth);
+  const stars=Array.from({length:5},(_,i)=>{const s=star();s.position.set(-4.6+i*0.42,0.45+(i%2)*0.2,-0.9);s.userData.toy='stars';root.add(s);return s;});
+  const toyLeaf=leaf();toyLeaf.scale.setScalar(0.28);toyLeaf.position.set(4.5,0.2,-1.3);toyLeaf.rotation.x=-0.7;toyLeaf.userData.toy='leaf';root.add(toyLeaf);
+  const toyPool=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:'#a7cbbb',transparent:true,opacity:0.85}));toyPool.rotation.x=-Math.PI/2;toyPool.scale.set(0.95,0.62,1);toyPool.position.set(4.5,0.04,-1.3);toyPool.userData.toy='leaf';features.toyPool=toyPool;root.add(toyPool);
+  const constellation=card(texture((c)=>{c.strokeStyle='#fff1bc';c.lineWidth=5;c.beginPath();c.moveTo(58,414);c.lineTo(58,224);c.lineTo(454,224);c.lineTo(454,414);c.closePath();c.moveTo(256,224);c.lineTo(256,56);c.stroke();}),2.4,1.7);constellation.position.set(0,3.05,-0.25);features.constellation=constellation;constellation.visible=false;root.add(constellation);
+  return {root,features,bridge,water,gift,cake:birthdayCake,shovel:spade,stars,toyLeaf,setScene(scene) {
+    const picnic=scene==='picnic'||scene==='freeplay';
+    waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
+    clue.visible=scene==='cottage'; mound.visible=scene==='cottage'||scene==='dig'; spade.visible=scene==='cottage'||scene==='dig';
+    crumbs.visible=scene==='trail'||scene==='cottage';cloth.visible=picnic;
+    gift.root.visible=scene==='dig'||scene==='freeplay';birthdayCake.visible=picnic;
+    stars.forEach(s=>{s.visible=picnic;});toyLeaf.visible=picnic;
+    toyPool.visible=picnic;constellation.visible=false;
+    ground.material.color.set(picnic?'#cbd49c':'#c2d39b');
+    gift.root.position.set(scene==='freeplay'?3.9:0,0,scene==='freeplay'?-0.7:-0.7);
+    gift.root.scale.setScalar(scene==='freeplay'?0.65:1);
+    birthdayCake.position.set(0,scene==='dig'?0.6:0,-0.45);
+  }};
+}

@@ -1,0 +1,9 @@
+{
+  "name": "harness-guardrails-parser",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pinned TypeScript compiler parser for JavaScript and TypeScript comment scanning",
+  "dependencies": {
+    "typescript": "5.9.3"
+  }
+}

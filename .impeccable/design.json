@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-22T21:15:40.2780072+07:00",
+  "title": "Design System: Ngọt Birthday Adventure",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "dialogue",
+        "value": "0 5px 20px #40312016",
+        "purpose": "Soft separation of speech from the world."
+      },
+      {
+        "name": "primary",
+        "value": "0 5px 14px #382e291f",
+        "purpose": "Small action control elevation."
+      },
+      {
+        "name": "dialog",
+        "value": "0 15px 70px #2e281d47",
+        "purpose": "Menu and letter depth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "0.18s",
+        "purpose": "Current control background and press transition; OS reduced-motion disables it."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "short-landscape",
+        "value": "max-height: 500px and orientation: landscape"
+      },
+      {
+        "name": "wide-desktop",
+        "value": "min-width: 1200px"
+      }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "A small warm world that waits for Ngọt",
+    "overview": "An illustrated woodland game entered through an unrevealing spherical planet. Cream speech paper and rounded Vietnamese lettering support the world. Current choreography and causal story clarity are under revision after user feedback; art and iPhone acceptance are unverified.",
+    "keyCharacteristics": [
+      "Approved still character art",
+      "Procedural woodland and props",
+      "Full-sentence dialogue",
+      "Direct letter access"
+    ],
+    "rules": [],
+    "dos": [
+      "Preserve character aspect and palette.",
+      "Reserve the bottom dialogue region.",
+      "Keep all later locations off the sphere."
+    ],
+    "donts": [
+      "Do not claim transformed stills are finished walk sheets.",
+      "Do not infer iPhone validation from a desktop viewport."
+    ]
+  }
+}
