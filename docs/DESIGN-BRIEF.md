@@ -4,15 +4,17 @@
 
 Người dùng phản hồi rằng các nhân vật mock đầu chưa giống Chiikawa và muốn cả thế giới/đạo cụ thống nhất nét vẽ. Bốn phương án A/B/C/D bên dưới chỉ còn là lịch sử đề xuất, không phải vòng chọn hiện tại.
 
-Hướng hiện tại: **hành tinh của Ngọt → zoom vào thế giới nhỏ → cùng các bạn tìm bánh → picnic sinh nhật**. Xem [storyboard năm cảnh](STORYBOARD.md).
+Người dùng đã chấp nhận ba nhân vật, nhưng yêu cầu thay cốt truyện và cách chơi. Hướng hiện tại là **game phiêu lưu chạm để đi tiếp**: hành tinh cầu quay không lộ địa điểm → rừng → lối mòn → thác/cầu lá → ngôi nhà và dấu lạ → cutscene đào hộp bánh → sinh nhật → chơi tự do. Xem [kịch bản tám cảnh](STORYBOARD.md) và [luồng chơi](GAME-FLOW.md).
 
 ### Tiêu chí sửa
 
 - Nhân vật dùng reference chính thức để giữ silhouette, mặt và mảng màu; không dùng mascot chung đổi màu.
 - Cảnh chơi chiếm khung; không dùng bố cục chữ lớn bên trái/vật thể bên phải thay cho sân chơi.
-- Cỏ, nhà, đường, lá, giỏ và bánh cùng nét viền mềm, màu ít bóng; không gian qua các cảnh phải nối được với hành tinh mở đầu.
+- Cỏ, nhà, đường, lá, hộp và bánh cùng nét viền mềm, màu ít bóng; các cảnh là nhiều góc trong một thế giới, nhưng không trưng bày lên mặt cầu.
 - Ba nhân vật có hành động khác nhau theo nghiên cứu: Chiikawa thận trọng, Hachiware động viên, Usagi khám phá trước.
-- Năm beat, tối đa ba thao tác nhiệm vụ. Luôn có đường đọc lời chúc trực tiếp.
+- Hành tinh phải đọc thành khối cầu quay: trục nghiêng, mặt đất/mây lệch tốc độ, mép sáng và che khuất phía sau. Không có mô hình nhà, thác, đường đi hoặc bánh ở bất kỳ mặt nào.
+- Ngọt là người bạn thứ tư qua góc nhìn camera. Các bạn gọi tên và đợi Ngọt chạm để đi tiếp; cả nhóm hiện diện xuyên suốt chuyến đi.
+- Tám scene có thoại ngắn, hiệu ứng chuyển cảnh và cutscene liên tục sau một lần xác nhận. Luôn có đường đọc lời nhắn trực tiếp; chạm thay kéo làm được mọi nhiệm vụ.
 
 ### Tài liệu và cách dựng
 
@@ -22,7 +24,7 @@ Vite + TypeScript + Three.js giữ nguyên: sprite 2D cho nhân vật; code dự
 
 ### Trạng thái
 
-Hướng kể do người dùng yêu cầu; bố cục từng cảnh, nét đạo cụ và animation còn chờ duyệt. [Revision tracker](REVISION-TRACKER.md) giữ ART-01/ART-02/NARR-01 mở cho đánh giá người dùng. Mục tiêu ngày 23/10 có bản chơi thử, ngày 24/10 kiểm tra iPhone và chốt Netlify khi tiếp tục triển khai; chưa có tác vụ tự chạy theo lịch.
+Trình tự rừng → thác → nhà → đào bánh do người dùng yêu cầu; kịch bản chi tiết và diễn hoạt đang được đề xuất. [Revision tracker](REVISION-TRACKER.md) đóng ART-01 cho still art, giữ ART-02/NARR-01 và ORBIT-01 để duyệt/kiểm chứng đúng phạm vi. HTML năm khung là vòng trước, chưa sửa thành game mới. Mục tiêu giao ngày 24/10 giữ nguyên; ưu tiên hoàn tất tuyến truyện và input trước hiệu ứng phụ, kiểm tra iPhone và Netlify khi có bản chạy. Chưa có tác vụ tự chạy theo lịch.
 
 ---
 

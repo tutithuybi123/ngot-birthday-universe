@@ -6,9 +6,14 @@ Phản hồi trực tiếp của người dùng là evidence quyết định. �
 
 | ID | Nguyên nhân | Evidence và phạm vi | Trạng thái | Điều kiện đóng |
 | --- | --- | --- | --- | --- |
-| ART-01 | Tự dựng mascot từ mô tả chung, chưa đối chiếu hình chính thức | Người dùng nhận xét ba nhân vật trong mock không giống Chiikawa; `docs/mockups/index.html` bản base | Open | Đối chiếu reference chính thức đã xem, sửa shape/markings/biểu cảm, trình người dùng duyệt; không tự gọi là giống hoàn toàn |
+| ART-01 | Tự dựng mascot từ mô tả chung, chưa đối chiếu hình chính thức | Người dùng ban đầu phản hồi chưa giống; sau bản sửa xác nhận “mấy nhân vật thì ok r” ngày 22/10/2026 | Resolved for current still art | Giữ tạo hình hiện tại; pose chuyển động mới cần đối chiếu riêng, không coi still art là sprite animation hoàn thiện |
 | ART-02 | Đạo cụ và môi trường là space pastel chung, chưa thống nhất nét vẽ của thế giới | Phản hồi người dùng yêu cầu objects cũng giống thế giới Chiikawa | Open | Art bible có nguồn, mock meadow/props dùng cùng nét và hệ màu, user thấy hợp thế giới |
-| NARR-01 | Bốn concept chưa có một hành trình theo tính cách nhân vật | Người dùng chốt hành tinh → zoom vào thế giới của Ngọt → tìm bánh → picnic | Open | Storyboard cho thấy camera, hành động của Ngọt, phản ứng riêng của từng bạn và kết thúc sinh nhật |
+| NARR-01 | Bốn concept chưa có một hành trình theo tính cách nhân vật | Phản hồi mới thay năm khung tĩnh bằng game nhiều cảnh: rừng → thác/lá → nhà/dấu bánh → đào bánh → sinh nhật | Open, revised acceptance | Kịch bản có thoại trực tiếp với Ngọt, thao tác chạm đi tiếp, chuyển cảnh và cutscene; người dùng duyệt truyện mới |
+| ORBIT-01 | Hành tinh dạng mô hình trưng bày lộ hết cảnh, thiếu cảm giác địa cầu quay | Người dùng yêu cầu chỉ thấy hành tinh Chiikawa từ bên ngoài, không lộ bất ngờ | Open | Quả cầu quay có chiều sâu và che khuất phía sau; không thấy nhà, tuyến nhiệm vụ hoặc bánh từ quỹ đạo; runtime cần kiểm chứng bằng chuyển động |
+
+## Điều chỉnh thành game theo cốt truyện
+
+Người dùng đã chốt tạo hình ba nhân vật. Bản HTML năm khung ở `mockups/` là evidence vòng trước; không đại diện cho hướng game mới. [Kịch bản](STORYBOARD.md) và [luồng chơi](GAME-FLOW.md) là bản đề xuất mới để duyệt trước khi dựng bản chạy. Manager điều phối hai scope riêng: viết truyện và thiết kế tương tác/chuyển cảnh. Mục tiêu kiểm tra hiện tại là tính đầy đủ, nhất quán của thiết kế; chưa có bằng chứng hành tinh quay, cutscene hoặc game hoạt động.
 
 ## Gói công việc
 

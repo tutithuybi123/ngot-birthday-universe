@@ -1,39 +1,52 @@
-# Một buổi picnic ở hành tinh Ngọt
+# Ngọt và chuyến đi tìm chiếc bánh dưới gốc cây
 
-Bản đề xuất sửa ngày 22/10/2026. Người dùng đã chọn hướng hành tinh → zoom vào thế giới Chiikawa → tìm bánh → picnic. Nhịp cụ thể và tạo hình dưới đây vẫn chờ duyệt. Đây là câu chuyện sinh nhật mới, không phải một tập truyện chính thức.
+**Trạng thái:** đề xuất storyboard/game narrative để người tạo quà duyệt; chưa phải game đã chạy.
 
-## Một câu chuyện nhỏ, ba bạn có vai trò riêng
+Đây là câu chuyện sinh nhật mới, không phải tập Chiikawa chính thức. Tính cách tham chiếu từ [ghi chú nghiên cứu dựa trên nguồn chính thức](research/CHIIKAWA-CANON.md); lời thoại và sự kiện do dự án sáng tác. Ba nhân vật giữ tạo hình người dùng đã duyệt trong mock trước.
 
-Ngọt ghé một hành tinh nhỏ. Các bạn đang chuẩn bị picnic nhưng chưa mang được bánh ra bãi cỏ. Một vệt vụn bánh dẫn vào khu vườn; chỉ cần cùng nhau làm vài việc nhỏ là buổi tiệc bắt đầu.
+## Cảm giác muốn tạo ra
 
-Tính cách tham chiếu từ [trang nhân vật chính thức](https://www.chiikawaofficial.com/characters): Chiikawa dễ bối rối nhưng tốt bụng; Hachiware lạc quan và động viên; Usagi hiếu động, thích khám phá. Hành động cụ thể dưới đây là sáng tác của dự án, không phải sự kiện canon được trích lại.
+Ngọt là người bạn thứ tư trong chuyến đi, không cần hiện avatar. Ba bạn gọi Ngọt bằng tên, chờ Ngọt chọn bước kế tiếp, đôi khi quay sang nhìn người chơi như đang trò chuyện.
 
-## Năm nhịp hình ảnh
+Một hành tinh tròn xanh nhỏ xoay giữa nền trời tối. Bề mặt có mây và những dải màu dịu như một địa cầu vẽ tay; chưa lộ địa điểm, nhân vật, bản đồ hay phần thưởng. Chạm ghé thăm đưa camera xuyên mây xuống rừng. Ba bạn đang cùng nhau đi tới căn nhà cạnh thác; Ngọt nhập hội. Dấu vụn khiến cả nhóm tò mò, còn Usagi cố tỏ ra không liên quan. Một chiếc lá giúp cả nhóm qua dòng nước. Đến căn nhà, tờ giấy và gò đất nhỏ hé lộ nơi giấu món quà. Ngọt cùng ba bạn đào lên chiếc hộp thiếc đựng bánh được niêm kín, rồi cùng ăn mừng picnic.
 
-| Nhịp | Camera và bố cục | Ngọt làm gì | Phản ứng của các bạn |
-| --- | --- | --- | --- |
-| Hành tinh Ngọt | Hành tinh đồ chơi chiếm khung, thấy bãi cỏ và mái nhà nhỏ; vũ trụ ít chi tiết | Chạm hành tinh để ghé chơi; có nút vào trực tiếp | Camera đi xuống khu đất đã thấy ở trên, giữ cảm giác cùng một nơi |
-| Có dấu bánh ở đây | Camera thấp nhìn bãi cỏ, khăn picnic còn gấp; ba nhân vật ở gần nhau | Chạm vệt vụn bánh | Chiikawa chỉ nhẹ; Hachiware nhận ra hướng đi và rủ cả nhóm |
-| Qua lối nhỏ | Đường mòn và một rãnh rất nông; lá lớn nằm cạnh | Kéo lá thành cầu; có thể chạm lá rồi chạm điểm đặt | Chiikawa hơi chần chừ; Hachiware giúp giữ lá, động viên bằng một câu ngắn |
-| Bánh ở đây rồi | Góc gần giỏ/khăn phủ; Usagi đã chạy tới trước | Chạm khăn để mở giỏ bánh | Usagi bật ra phản ứng ngắn vui nhộn; Chiikawa và Hachiware mừng rồi cùng mang bánh về |
-| Picnic sinh nhật | Khung rộng, khăn trải và bánh giữa ba bạn, trời ấm dần | Ước nếu muốn, đọc lời chúc, quay lại chơi | Ba phản ứng khác nhau; lời chúc “Chúc mừng sinh nhật Ngọt” hiện rõ, phần thư riêng sẽ bổ sung sau |
+**Thời lượng đích:** 5–7 phút, chưa đo trên thiết bị. Bảy cảnh kể chuyện và một đoạn chơi tự do. Mỗi câu thoại hiện nguyên câu; một lần chạm chuyển sang dòng kế hoặc hành động đang chờ. Animation không tự vượt lời chúc; cutscene chỉ chạy sau xác nhận rõ ràng.
 
-Ba thao tác nhiệm vụ là chạm dấu bánh, đặt lá, mở khăn. Vào hành tinh và mở thư là điều khiển UI. Không bắt Ngọt hoàn thành nhiệm vụ mới được đọc lời chúc; luôn có đường vào trực tiếp và chơi lại.
+## Kịch bản tám cảnh
 
-## Nhịp kể và lời thoại
+| ID / cảnh | Hình và chuyển động | Hành động người chơi | Lời thoại và biểu cảm |
+|---|---|---|---|
+| **orbit — Hành tinh đang xoay** | Hành tinh chiếm phần lớn khung trời; mây, dải xanh và ánh sáng/bóng trôi đủ rõ để thấy nó đang quay. Không có gì trên bề mặt tiết lộ những cảnh sau. | Chạm hành tinh hoặc **“Ghé thăm”**. | Không thoại. Zoom liền mạch xuyên mây rồi xuyên tán cây xuống rừng. |
+| **forest — Gặp nhau trong rừng** | Camera hạ xuống lối mòn rợp lá. Ba bạn đang cùng đi; Hachiware vẫy tay, Chiikawa ngập ngừng rồi bước gần hơn, Usagi nhấp nhổm muốn chạy trước. Chưa lộ bánh hay hộp quà. | Chạm để hiện từng lời; chạm lần nữa để tiếp. | **Hachiware:** “Ngọt đến rồi! Cậu đi cùng tụi mình nhé?” **Chiikawa:** “Ngọt… tớ vui vì cậu tới.” **Usagi:** “Ura!” Usagi chạy một đoạn rồi quay lại chờ. |
+| **trail — Dấu lạ trên đường** | Nhóm đi mỗi lần một quãng ngắn theo đường mòn. Vài vụn nhỏ dẫn về phía tiếng nước; một quả sồi trông giống vụn lớn tạo nhầm lẫn nhẹ. Camera theo đoàn ở tầm thấp. | Chạm **“Tiếp”** để cả nhóm cùng men theo dấu. | **Chiikawa:** “Ngọt thấy mấy dấu này không?” **Hachiware:** “Mình xem thử nhé.” **Usagi:** “Yaha!” Usagi huých quả sồi, nó lăn đi mất. Không ai xác nhận vụn là bánh hay tiết lộ phần thưởng. |
+| **waterfall — Qua thác bằng chiếc lá** | Dòng nước nông chạy ngang lối đi dưới chân thác. Một lá lớn có gân rõ nằm bên bờ; hai tảng đá thấp đỡ hai mép dòng nước. Giọt nước và dương xỉ tạo lớp chuyển động dịu. | Kéo lá bắc qua nước làm cầu nối tựa lên hai tảng đá; hoặc chạm lá rồi chạm vùng đặt sáng lên. Chạm **“Qua thôi”** để cả nhóm đi lần lượt. | **Chiikawa:** “Ngọt… mình qua được không?” **Hachiware:** “Được chứ. Đặt lá lên hai hòn đá là xong.” Usagi nhún lên lá làm nó phập phồng, rồi nhảy sang bờ bên kia. Cả nhóm qua an toàn. |
+| **cottage — Căn nhà bên rừng** | Cảnh chuyển bằng giọt nước lướt kín khung, tan ra thành nắng cạnh căn nhà nhỏ. Đây là lần đầu căn nhà lộ diện. Vài vụn nhỏ cạnh chiếc xẻng đồ chơi và một tờ giấy vẽ khăn picnic; không có hình bánh. Usagi nhìn đi chỗ khác hơi quá lâu. | Chạm tờ giấy/dấu lạ; chạm **“Tiếp”** để bạn bè cùng xem. | **Chiikawa:** “Có gì ở dưới gò đất này…” **Hachiware:** “Ngọt muốn cùng tụi mình khám phá chứ?” Usagi làm rơi thìa nhựa, phát tiếng “Ura!” rồi đứng im giả vờ. Chạm **“Đào cùng nhau”** để bắt đầu cutscene. |
+| **dig — Cutscene đào hộp quà** | Camera gần xuống gò đất khô cạnh nhà. Usagi xúc quá nhanh, xẻng bật nhẹ; Hachiware chỉ cách gạt từng lớp, Chiikawa phủi đất. Họ tìm thấy hộp thiếc có nơ, phủi sạch hộp trước khi mở; đất không chạm vào bánh. Hộp mở ra: bánh vẫn bọc kín, sạch và nguyên. Ba bạn đã giấu hộp ngay trước chuyến đi để giữ món quà bí mật cho Ngọt. Các vụn nhỏ là vụn bánh quy Usagi cầm theo, không phải dấu cho thấy bánh trong hộp bị hở. Chi tiết này chỉ giải thích bằng hình sau reveal. | Chạm **“Đào cùng nhau”** đúng một lần để bắt đầu cutscene dài 3–5 giây. **“Bỏ qua”** chỉ kết thúc animation tại trạng thái hộp đã được đào lên và mở; không có lần chạm phụ giữa đoạn. | **Usagi:** “Yaha!” **Chiikawa:** “Quà của Ngọt…” **Hachiware:** “Bọn tớ chuẩn bị cho cậu đó.” Giữ một nhịp sau reveal; ba bạn nhìn về phía Ngọt. |
+| **picnic — Lời chúc sinh nhật** | Camera lùi ra bãi cỏ cạnh nhà. Khăn picnic mở ra, bánh đặt trên đĩa sạch, ba bạn ngồi quanh người chơi. Ánh chiều ấm dần; nến hiện ra sau khi hộp đã mở. | Chạm **“Thổi nến”**; không cần microphone. Có thể chọn chơi tự do sau lời chúc. | **Hachiware:** “Chúc mừng sinh nhật Ngọt!” **Chiikawa:** “Chúc Ngọt… hôm nay thật vui.” **Usagi:** “Yaha!!” Usagi nhún lên, nến sáng; khi Ngọt chạm thổi, cả nhóm vỗ tay. |
+| **freeplay — Ở lại chơi** | Camera hạ về tầm mắt; thế giới picnic trở thành sân chơi nhỏ với khăn, hộp bánh, cỏ và giọt nước xa xa. | Chạm tự do, không còn thứ tự nhiệm vụ. | Ba bạn có phản ứng riêng, ngắn gọn khi được chạm; không có thêm lời thoại dài. |
 
-Ưu tiên biểu cảm, ánh nhìn, bước chân và khoảng ngừng ngắn. Chiikawa không thành người dẫn chuyện dài; Hachiware chỉ gợi ý lúc cần; Usagi tạo bất ngờ bằng hành động. Lời thoại mới ngắn bằng tiếng Việt, không chép đoạn thoại từ comic. Chưa dùng giọng nói hoặc nhạc chính thức; âm thanh sẽ chốt riêng.
+## Sân chơi sau đoạn kết
 
-## Từ 3D xuống thế giới nét vẽ
+Ba đồ chơi tùy chọn quanh khăn picnic:
 
-Nhân vật là sprite 2D đúng silhouette. Hành tinh, độ sâu, đường đi camera và đồ vật là code/Three.js. Đạo cụ dùng nét viền mềm và màu ít bóng để đứng cạnh sprite không bị lệch chất. Không biến các bạn thành figurine nhựa hoặc thú bông 3D.
+- Chạm các ngôi sao giấy để chúng bay thành chòm sao hình bánh.
+- Chạm một chiếc lá nhỏ cạnh khăn để lá trôi một vòng trong vũng nước; lá cầu ở thác vẫn giữ nguyên vị trí.
+- Chạm từng bạn để xem phản ứng riêng; chạm hộp để mở/đóng nắp.
 
-Một world có một bãi picnic và một đoạn đường tìm bánh. Không có nhiều hành tinh nhiệm vụ, chạy tự do bằng joystick hoặc hệ thống vật lý toàn phần. Mục tiêu là một chuyến ghé chơi ngắn rồi ở lại nghịch.
+Không điểm số, đồng hồ, mất mạng, nhiệm vụ bắt buộc hay hình phạt. **“Đọc lời nhắn”** mở thư HTML dễ đọc và có trong menu ở mọi cảnh. **“Chơi lại chuyến đi”** trở về rừng; **“Xem lại hành tinh”** là lựa chọn riêng. Thư riêng và chữ ký chưa được cung cấp.
 
-## Điều cần người dùng duyệt
+## Agency, thoại và chuyển cảnh
 
-1. Tạo hình ba bạn trong reference comp có đúng cảm giác muốn tặng Ngọt không.
-2. Hành trình và cảnh picnic đã đủ giống không khí Chiikawa chưa.
-3. Nét của cỏ, đường, giỏ, lá và bánh có hợp nhân vật không.
+- Lời thoại hiện nguyên câu, mỗi bong bóng một ý. Chạm **“Tiếp”** hiện dòng tiếp; dòng cuối chuyển sang mục tiêu hành động. Không dùng typewriter. Một cử chỉ chạm chỉ tạo một hành động, chạm đúp ngoài ý muốn không bỏ qua nhiều dòng. Nút luôn dễ chạm trong màn hình ngang. Bạn bè nhìn về phía người chơi khi trò chuyện.
+- Ở thác, kéo hoặc chọn-đặt chiếc lá lên hai điểm tựa tạo cùng một kết quả. Sai vị trí thì chiếc lá nảy nhẹ về gần bờ; sau vài giây hiện gợi ý. Không rơi xuống nước, không bắt chơi lại.
+- Reveal bánh cần xác nhận bằng một chạm, sau đó cutscene liên tục; người chơi có nút bỏ qua tùy chọn. Đoạn bỏ qua vẫn dừng ở hộp bánh mở để lời chúc không bị mất.
+- Giảm chuyển động đổi camera xuyên cảnh thành fade ngắn, mặc định dừng quả cầu mà vẫn giữ thứ tự truyện. Quy tắc gián đoạn/checkpoint theo [luồng chơi](GAME-FLOW.md); không tự bỏ thoại.
+- Nhân vật sprite 2D giữ đúng hình đã duyệt. Hành tinh, rừng, thác, nhà, nước, đạo cụ và camera dựng bằng code/Three.js với viền nâu, mảng màu dịu, bóng nhẹ.
 
-Màn hình ngang trên điện thoại; PC dùng cửa sổ bình thường. Thời hạn 24/10 giữ nguyên; phạm vi ba thao tác giúp dành thời gian cho nét và chuyển động.
+## Hướng đề xuất
+
+**Phiêu lưu tuyến tính có tương tác:** Ngọt chủ động cho đi tiếp và làm các thao tác lá, khám phá dấu, đào hộp; camera/cutscene kể phần chuyển động còn lại. Phim tự chạy hoàn toàn sẽ giảm agency; đi bộ tự do bằng joystick làm điều khiển nặng hơn cần thiết cho món quà ngắn. Bản đề xuất chọn nhịp ở giữa.
+
+## Ranh giới canon
+
+Chiikawa tốt bụng, nhút nhát và dễ hồi hộp; Hachiware lạc quan và động viên; Usagi hiếu động và thích vui chơi, thường có tiếng kêu ngắn — theo nghiên cứu đã dẫn. Hành tinh, lời mời, thác, căn nhà, hộp bánh chôn bí mật, picnic và toàn bộ thoại đều là sáng tác riêng, không gán cho canon.

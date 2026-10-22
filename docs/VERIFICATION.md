@@ -2,9 +2,27 @@
 
 ## Giai đoạn hiện tại: thiết kế
 
+### Thiết kế game tám cảnh mới — chưa có runtime
+
+Người dùng chấp nhận ba nhân vật trong bản mock trước và yêu cầu tuyến truyện mới. [STORYBOARD.md](STORYBOARD.md) có thoại, hành động và cutscene; [GAME-FLOW.md](GAME-FLOW.md) có chuyển cảnh, input và checkpoint. Manager đối chiếu thiết kế; không dùng ảnh render năm khung để chứng minh game mới. Các journey dưới đây chỉ là acceptance dự kiến, chưa chạy:
+
+| Entry/hành động | Kết quả cần quan sát khi có bản chạy |
+| --- | --- |
+| Để orbit quay một vòng rồi chạm bất kỳ phần cầu đang thấy | Không thấy địa điểm nhiệm vụ hoặc bánh ở mọi góc; vào cùng scene rừng, không phải chờ hotspot quay tới |
+| Gặp ba bạn, đọc từng câu rồi chạm Tiếp | Ngọt được gọi trực tiếp; Hachiware dẫn dắt, Chiikawa biểu cảm dè dặt, Usagi phản ứng ngắn; một tap không nuốt nhiều dòng |
+| Theo dấu, tới thác; chọn lá rồi điểm đặt | Lá bắc qua hồ nông trên hai phiến đá; cả nhóm qua an toàn; kéo là cách thay thế, không bắt buộc |
+| Tới nhà, xem dấu lạ, xác nhận Đào cùng nhau | Chưa lộ bánh trước scene dig; cutscene đào/phủi hộp/mở nắp chạy một lần, sau đó giữ reveal |
+| Bỏ qua cutscene rồi chạm nhanh nhiều lần | Dừng ở reveal ổn định, không bỏ mất sinh nhật hoặc nhân đôi hiệu ứng; tap lúc chuyển cảnh không xếp hàng |
+| Xoay dọc hoặc ẩn tab lúc qua lá/đào rồi quay lại | Giữ mốc, chạm Tiếp tục chỉ phát lại beat chưa hoàn tất; không lặp cue đã commit |
+| Tải lại giữa chuyến; chọn chơi lại cuối truyện | Tải về checkpoint có nghĩa; chơi lại về rừng, có nút riêng xem orbit |
+| Thổi nến bằng tap, vào freeplay | Không xin microphone; đọc được lời chúc, nghịch sao/lá/nhân vật và hộp; không tự thoát cảnh |
+| Mở menu lời nhắn từ rừng, rotate gate hoặc WebGL fallback | Lời nhắn luôn đọc được, đóng lại không làm nhảy scene |
+
+Không có build app hoặc thiết bị iPhone để xác nhận các kết quả này ở lượt thiết kế. Quy trình Launch/Doctor/Drive/Evidence/Cleanup/Helpers bên dưới sẽ cập nhật selectors và lệnh thật khi scaffold tồn tại.
+
 ### Vòng sửa Chiikawa
 
-Bộ duyệt hiện tại là storyboard năm cảnh với reference nhân vật chính thức. Ảnh bộ bốn concept bên dưới được giữ như evidence lịch sử của phản hồi chưa giống; không dùng làm evidence cho bản sửa.
+Bộ mock vòng trước là storyboard năm cảnh với reference nhân vật chính thức. Ảnh bộ bốn concept bên dưới được giữ như evidence lịch sử của phản hồi chưa giống; các kiểm tra năm khung cũng không phải evidence cho game tám cảnh mới.
 
 - Manager đã xem đủ năm cảnh trên HTTP local; trang duyệt ở `http://127.0.0.1:4173/mockups/`. Server hiện chỉ phục vụ thư mục `docs`, không phục vụ repository metadata.
 - Ảnh bản sửa: `docs/mockups/previews/revision-board.png`; số đo layout: `docs/mockups/previews/revision-layout.json`.

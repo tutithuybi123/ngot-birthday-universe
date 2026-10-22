@@ -14,9 +14,24 @@ src/
   styles.css
   content.ts
   app.ts
+  story/
+    script.ts
+    progression.ts
+    checkpoint.ts
+  ui/
+    dialogue.ts
+    menu.ts
   world/
     createWorld.ts
-    birthdayScene.ts
+    sceneDirector.ts
+    scenes/
+      orbit.ts
+      forest.ts
+      trail.ts
+      waterfall.ts
+      cottage.ts
+      dig.ts
+      picnic.ts
     cameraJourney.ts
     characters.ts
     props.ts
@@ -44,11 +59,15 @@ docs/
 
 | Phần | Trách nhiệm duy nhất | Ranh giới |
 | --- | --- | --- |
-| `app.ts` | Trạng thái trải nghiệm: mời vào, chơi, hiện lời chúc, chơi lại | Nhận hành động có nghĩa từ world/UI; không giữ tọa độ mesh |
+| `app.ts` | Lắp story/world/UI và chuyển pause/resume, dispose | Không giữ bản sao tiến trình truyện |
+| `story/progression.ts` | Owner duy nhất của scene, dòng thoại, hành động hợp lệ, beat đã hoàn tất | Nhận action có nghĩa; xuất snapshot cho UI/world; chặn action lặp hoặc sai thời điểm |
+| `story/script.ts` | Nội dung tám scene, thoại và điều kiện đi tiếp | Được đối chiếu với storyboard; không điều khiển renderer |
+| `story/checkpoint.ts` | Lưu/đọc snapshot có version tại mốc ổn định | Không lưu mesh, timer hoặc frame; dữ liệu lỗi khởi động lại an toàn với lối đọc thư |
+| `ui/dialogue.ts`, `ui/menu.ts` | Hiện thoại DOM, nút Tiếp, menu, lời nhắn | Đọc snapshot và gửi action; không tự tăng dòng thoại |
 | `content.ts` | Nickname, lời chúc, chữ ký, cấu hình nội dung | Không hardcode nội dung riêng trong mesh hoặc shader |
 | `createWorld.ts` | Một renderer, camera, vòng lặp và dispose | Scene không tự mở vòng lặp thứ hai |
-| `birthdayScene.ts` | Lắp scene đã duyệt, cập nhật chuyển động theo thời gian | Không tạo thêm renderer hoặc tự đăng ký sự kiện toàn cục |
-| `cameraJourney.ts` | Đường đi camera từ quỹ đạo xuống khu picnic | Chỉ đọc beat từ app; không tự giữ tiến trình truyện hoặc đánh dấu nhặt quà |
+| `sceneDirector.ts`, `scenes/` | Lắp/hủy các scene và chạy chuyển cảnh trong cùng renderer | Một scene tương tác tại mỗi thời điểm; lúc chuyển cảnh hai lớp có thể cùng hiển thị nhưng không nhận input |
+| `cameraJourney.ts` | Camera, zoom, wipe xuyên mây/lá và cutscene theo beat | Báo hoàn tất bằng ID beat; không tự đổi scene hoặc nhân đôi sự kiện khi resume |
 | `characters.ts`, `props.ts` | Factory nhân vật/sprite và vật thể | Dùng tài nguyên chung, giải phóng qua world |
 | `interactions.ts` | Raycast và phân biệt kéo/chạm, chọn mục tiêu | Pointer events dùng chung cho chuột và cảm ứng; không giữ tiến trình sinh nhật riêng |
 | `viewport.ts` | Kích thước canvas, safe area, lời mời xoay máy | Điện thoại dọc hiện gate; PC hẹp vẫn dùng UI desktop, không tự suy máy từ tỉ lệ khung hình đơn lẻ |
@@ -59,15 +78,19 @@ docs/
 
 ## Đường đi của một thao tác
 
-Pointer → interactions → hành động có nghĩa như `wishRequested` → app → cập nhật cảnh và UI. Một owner quyết định trạng thái. Nội dung lời chúc được đưa vào DOM để dễ đọc, chọn chữ và kiểm tra accessibility; cảnh 3D giữ phần chơi.
+Pointer/DOM → hành động có nghĩa → `progression` → snapshot cho world/UI. Camera báo hoàn tất với ID beat; owner chỉ chấp nhận một lần. Một cử chỉ tạo một action, input đang chuyển cảnh không xếp hàng cho cảnh kế. Nội dung lời chúc được đưa vào DOM để dễ đọc, chọn chữ và kiểm tra accessibility; cảnh 3D giữ phần chơi.
 
 ## Phạm vi bản đầu
 
-Hướng sửa theo phản hồi: một hành tinh nhìn từ xa, zoom xuống một khu vực đi bộ nhỏ rồi tìm bánh và picnic. Một world, ba nhân vật, tối đa ba thao tác tìm/chuẩn bị chính, một reveal, chơi lại, âm thanh tùy chọn. Các beat của truyện thuộc `app.ts`, theo chuỗi đề xuất `orbit → arrival → search → picnic → wish`; scene và camera cùng nhận beat này, không giữ bản sao trạng thái.
+Đề xuất theo phản hồi mới: `orbit → forest → trail → waterfall → cottage → dig → picnic → freeplay`. Đây là các scene riêng theo tuyến truyện, dùng lại cây, cỏ, đá, vật liệu và sprite. `freeplay` dùng lại cảnh picnic với tương tác mở; không cần một world/renderer khác. Ngọt là người bạn thứ tư không hiện avatar. Di chuyển nhóm bằng diễn hoạt sau tap, không cần joystick/pathfinding.
+
+Quả cầu chỉ có lục địa trừu tượng, mây, màu và ánh sáng; không gắn các địa điểm truyện lên mặt cầu kể cả phía sau. Mọi góc quay đều không tiết lộ bánh/nhà/thác. Camera zoom vào mây rồi chuyển sang scene rừng riêng trong lúc khung hình được che kín. Cảm giác liền mạch không đòi tải toàn bộ bản đồ lên quả cầu.
+
+Hành động chính: vào rừng, xem dấu lạ, đặt lá bằng chọn-đặt hoặc kéo, xác nhận đào một lần rồi xem cutscene, thổi nến bằng chạm. Thư luôn mở từ menu. Quay máy/ẩn tab giữ checkpoint scene và beat, lúc tiếp tục chỉ phát lại beat chưa hoàn tất; tải lại về mốc có nghĩa gần nhất. Chuẩn hành vi chi tiết ở [GAME-FLOW.md](GAME-FLOW.md).
 
 Nhân vật ưu tiên sprite 2D giữ nét và tỉ lệ theo reference chính thức đã duyệt. Không tự biến nhân vật thành mô hình thú bông 3D. Đạo cụ/địa hình dựng bằng code với nét viền và shading nhẹ thống nhất; sprite nhân vật không nhận ánh sáng vật lý làm đổi màu bản gốc. Sprite sheet/pose chuyển động phải được duyệt riêng, không coi ảnh reference đứng yên là animation hoàn chỉnh.
 
-Chưa cần React, router, backend, cơ sở dữ liệu, vật lý toàn phần hoặc WebGPU. Dùng chuyển động có chủ ý, ít pose nhưng đúng biểu cảm thay vì squash khuôn mặt quá mức. Không làm map nhiều màn hoặc tìm đường vật lý đầy đủ trong mốc hai ngày.
+Chưa cần React, router, backend, cơ sở dữ liệu, vật lý toàn phần hoặc WebGPU. Nhiều scene được nối có chủ ý thay cho bản đồ đi tự do. Dùng ít pose nhưng đúng biểu cảm; không squash khuôn mặt quá mức. Tạo hình still hiện tại được chấp nhận; chuyển động không được làm thay đổi tỉ lệ hoặc mảng màu.
 
 ## Render và nền tảng
 
@@ -83,8 +106,8 @@ Gate dọc chỉ hiển thị hướng dẫn; không dùng CSS xoay cả trang g
 
 ## Gói công việc sau khi duyệt
 
-1. Manager chốt acceptance và scene; worker nền tảng sở hữu khởi tạo Vite, viewport, runtime lifecycle; worker mỹ thuật sở hữu scene/nhân vật theo interface đã thống nhất.
+1. Sau khi duyệt truyện, Manager lập lát triển khai và interface. Worker nền tảng sở hữu runtime/story/UI; worker mỹ thuật sở hữu scene/nhân vật theo file ownership tách biệt.
 2. Chỉ song song khi file ownership tách được; app state và tích hợp thuộc một owner tại từng thời điểm.
-3. Manager kiểm tra canonical CI, đăng ký review có evidence, chạy journey và giữ danh sách lỗi/giới hạn còn lại.
+3. Lát đầu phải chơi từ rừng qua thác được với thoại, chuyển cảnh, đặt lá và pause/resume; sau đó hoàn tất orbit, nhà, đào bánh và picnic. Manager kiểm tra canonical CI, đăng ký review có evidence, chạy journey và giữ danh sách lỗi/giới hạn còn lại.
 
 CI ứng dụng được thiết lập khi có scaffold và lệnh build/lint/test thật. Giai đoạn mock hiện tại không chứng minh WebGL hoặc runtime iOS.
