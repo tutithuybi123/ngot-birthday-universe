@@ -29,6 +29,19 @@ Bản tải gốc mang tên slug trang, ví dụ `usagi-yahaaaaaa-49847.mp3`; fi
 - Usagi: mặc định yaha; câu Ura/Una chọn una; Yaha!!/Haiyaha chọn haiyaha.
 - Hachiware: mặc định oi, bao gồm lời chúc sinh nhật; nội dung tò mò như “có gì”, “gì nhỉ”, “gì đấy”, “dấu lạ” chọn nani.
 - Chiikawa chưa có clip được xác minh trong bộ chọn. Hiện dùng âm tổng hợp có cấu hình riêng; không được mô tả là giọng thật Chiikawa. Lỗi tải/decode clip cũng dùng fallback tổng hợp theo nhân vật.
-- Âm mặc định OFF. Gesture tạo/resume một AudioContext, preload/decode buffer cục bộ rồi phát trong chính context đó. Pause, mute, lời thoại mới và dispose hủy yêu cầu cũ; không để decode chậm phát lại cue đã hết hạn.
+- Âm mặc định ON. Gesture tạo/resume một AudioContext, preload/decode buffer cục bộ rồi phát trong chính context đó. Pause, mute, lời thoại mới và dispose hủy yêu cầu cũ; không để decode chậm phát lại cue đã hết hạn.
 
-Kiểm thử mock audio xác nhận lựa chọn và vòng đời yêu cầu; chưa chứng minh loa, chính sách autoplay hoặc playback trên iPhone thật. Không có nhạc nền hoặc yêu cầu microphone.
+Kiểm thử mock audio xác nhận lựa chọn và vòng đời yêu cầu; chưa chứng minh loa, chính sách autoplay hoặc playback trên iPhone thật. Không có yêu cầu microphone.
+
+
+## Nhạc sinh nhật đã chọn
+
+Sharou (しゃろう) — **しゅわしゅわハニーレモン350ml**, Track 2 (loop, 1:32).
+
+- [Trang tác phẩm chính thức](https://opentracks.com/bgm/detail/14621), [trang tải](https://opentracks.com/bgm/detail/14621/download).
+- [Điều kiện nguồn](https://opentracks.com/help/articles/license/), [hướng dẫn game](https://opentracks.com/help/articles/game_trpg/), [điều kiện tác giả](https://opentracks.com/creator/detail/101#terms-of-use), đối chiếu 23/10/2026.
+- File Track 2 tìm thấy trong Downloads theo chỉ dẫn người dùng: `しゅわしゅわハニーレモン350ml_2 (1).mp3`, **3,690,571 bytes**. Có cả bản không loop trong Downloads; game dùng bản `_2`.
+- SHA-256 nguyên bản: `0091f1de239a65fe17b66cc331ecd26d888d85364c461abe0b5014d8e7b5c46f`.
+- Gốc giữ riêng tại `artifacts/local/music-original/sharou-honey-lemon-track2.mp3`. Không nén lại/chuyển mã. `node tools/pack-music.mjs INPUT OUTPUT` tạo container AES-GCM tại `public/assets/audio/birthday-music.json`; đã giải gói và so sánh toàn bộ byte trùng nguyên bản. Key đi cùng game; đây là đóng gói tài nguyên, không phải DRM hoặc bảo đảm tuân thủ giấy phép.
+- Nhạc và năm clip thoại đều được phục vụ cùng origin; không hotlink, không iframe/player bên thứ ba, không gọi website âm thanh khi chơi. Font cũng self-host.
+- Nhạc bắt đầu khi bánh lộ và loop qua picnic, thoại, chơi tự do, mở/đóng/đọc thư. Menu/tab ẩn/portrait/loading/context loss tạm dừng giữ offset; replay về hành tinh dừng nhạc.

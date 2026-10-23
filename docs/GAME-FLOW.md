@@ -23,9 +23,9 @@ World gửi caption theo token animation. Completion sai token, callback world �
 
 ## Âm thanh
 
-Mặc định bật, full motion. WebAudio mở sau gesture; giọng nhân vật ngắn tách khỏi nhạc. `src/content.ts` có `musicUrl`, để null khi người dùng còn chọn bài. Sau khi nhận file, đặt file nguyên bản vào `public/assets/audio/` và điền đường dẫn `/assets/audio/...`; không có request tới file giả khi null. Nhạc được chuẩn bị sau gesture, chỉ bắt đầu khi bánh xuất hiện. Đổi thoại không khởi động lại nhạc; pause tiếp tục giữ vị trí. Quay lại hành tinh dừng nhạc.
+Mặc định bật, full motion. WebAudio mở sau gesture; giọng nhân vật ngắn tách khỏi nhạc. `src/content.ts` trỏ đến `/assets/audio/birthday-music.json`: Track 2 loop của Sharou — しゅわしゅわハニーレモン350ml. Tài nguyên đóng gói giữ nguyên byte MP3, giải gói bằng WebCrypto trước decodeAudioData; không gọi website khác. Nhạc được chuẩn bị sau gesture, chỉ bắt đầu khi bánh xuất hiện rồi lặp xuyên suốt picnic, thoại, chơi tự do và đọc thư. Đổi thoại, mở/đóng thư không khởi động lại hoặc tắt nhạc. Thư chỉ dừng thế giới và giọng nói; màn Tiếp tục sau đóng thư cũng giữ nhạc. Menu, tab ẩn, portrait, loading hoặc mất context tạm dừng nhạc và giữ vị trí; lý do chặn nhạc còn hiệu lực phải được tiếp tục rõ ràng. Quay lại hành tinh dừng nhạc.
 
-Usagi/Hachiware có năm clip người dùng gửi; Chiikawa là âm tổng hợp. Nguồn và checksum ở [AUDIO-SOURCES.md](AUDIO-SOURCES.md). Chưa có bài nhạc người dùng chọn trong repo.
+Usagi/Hachiware có năm clip người dùng gửi; Chiikawa là âm tổng hợp. Nguồn và checksum ở [AUDIO-SOURCES.md](AUDIO-SOURCES.md). Bản MP3 gốc giữ riêng trong artifacts/local, không đưa raw MP3 nhạc vào public; nguồn, credit và checksum ghi tại AUDIO-SOURCES.md.
 
 ## Pause, bàn phím và lưu
 

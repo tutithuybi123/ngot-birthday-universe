@@ -1,4 +1,5 @@
 import type { CharacterId } from '../contracts';
+import { unpackMusicAsset } from './music-asset';
 
 export const syntheticVoices = {
   chiikawa: { source: 'synthetic', frequency: 740, endFrequency: 620, duration: 0.22, wave: 'sine' },
@@ -21,7 +22,8 @@ interface AudioOptions {
 async function loadLocalBuffer(context: AudioContext, url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Audio clip unavailable');
-  return context.decodeAudioData(await response.arrayBuffer());
+  const bytes = url === '/assets/audio/birthday-music.json' ? await unpackMusicAsset(await response.json()) : await response.arrayBuffer();
+  return context.decodeAudioData(bytes);
 }
 
 export function createAudio(options: AudioOptions = {}) {
@@ -35,6 +37,7 @@ export function createAudio(options: AudioOptions = {}) {
   let generation = 0;
   let active: OscillatorNode | AudioBufferSourceNode | undefined;
   let paused = false;
+  let musicPaused = false;
   let musicWanted = false;
   let musicGeneration = 0;
   let musicPending = false;
@@ -69,14 +72,14 @@ export function createAudio(options: AudioOptions = {}) {
   }
 
   async function playMusic() {
-    if (disposed || !enabled || paused || !musicWanted || !unlocked || !context || !options.musicUrl || musicSource || musicPending) return;
+    if (disposed || !enabled || musicPaused || !musicWanted || !unlocked || !context || !options.musicUrl || musicSource || musicPending) return;
     musicPending = true;
     const request = musicGeneration;
     await pendingUnlock;
     const decoded = await buffer(options.musicUrl);
     if (request !== musicGeneration) return;
     musicPending = false;
-    if (!decoded || disposed || !enabled || paused || !musicWanted || !unlocked || musicSource) return;
+    if (!decoded || disposed || !enabled || musicPaused || !musicWanted || !unlocked || musicSource) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = decoded;
@@ -101,7 +104,7 @@ export function createAudio(options: AudioOptions = {}) {
       for (const entry of Object.values(clips)) for (const url of typeof entry === 'string' ? [entry] : entry ?? []) void buffer(url);
       if (options.musicUrl) void buffer(options.musicUrl);
       await pendingUnlock;
-      if (paused) void context.suspend().catch(() => undefined);
+      if (musicPaused) void context.suspend().catch(() => undefined);
       else void playMusic();
     } catch {
       unlocked = false;
@@ -166,8 +169,16 @@ export function createAudio(options: AudioOptions = {}) {
       if (!value) { cancel(); stopMusicSource(true); }
       else void playMusic();
     },
-    pause() { paused = true; cancel(); stopMusicSource(true); void context?.suspend().catch(() => undefined); },
-    resume() { paused = false; if (unlocked) void unlock(); },
+    pause({ music = true }: { music?: boolean } = {}) {
+      paused = true;
+      cancel();
+      const wasMusicPaused = musicPaused;
+      musicPaused = music;
+      if (music) { stopMusicSource(true); void context?.suspend().catch(() => undefined); }
+      else if (wasMusicPaused && unlocked) void unlock();
+      else void playMusic();
+    },
+    resume() { paused = false; musicPaused = false; if (unlocked) void unlock(); },
     dispose() { disposed = true; cancel(); stopMusicSource(false); buffers.clear(); void context?.close().catch(() => undefined); },
   };
 }

@@ -2,7 +2,17 @@
 
 Cập nhật 23/10/2026 cho revision tương tác bằng đồ vật (tactile-story). Tuyến vẫn là `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`, nhưng các nút tiến truyện và đường mở thư cũ đã được thay. Các receipt và live drive trước tactile-story bên dưới chỉ là bằng chứng lịch sử.
 
-## Tactile-story — build hiện tại
+## Continuous-music — 24/10/2026
+
+Sharou — しゅわしゅわハニーレモン350ml Track 2 loop đã được đóng gói cục bộ, giữ nguyên 3,690,571 byte MP3 nguồn (checksum tại AUDIO-SOURCES.md). Giải gói container và so sánh toàn bộ byte trùng. Bộ kiểm tra tăng lên **87/87 test trong 9 file**; canonical comment-lint, worktree-lint, TypeScript, test và build đều exit 0. Bundle `index-By7c3dVX.js` 639.09 kB; cảnh báo chunk >500 kB còn tồn tại.
+
+Tests mới kiểm tra music/voice pause tách riêng, mở/đóng thư không thay source nhạc, inherited resume không gỡ blocker menu/hidden, packaged music hợp lệ và dữ liệu sai/tampered, roundtrip 3,700,001 byte không tràn stack, loader giữ nguyên MP3 giọng. Nhạc bắt đầu theo cakeRevealed được kiểm tra qua shell/audio mock; không lặp lại toàn tuyến reveal trực tiếp trong lượt này.
+
+Manager đã drive trên production preview desktop Chromium từ checkpoint freeplay thật có thư: Continue → mở thư bằng control bàn phím → đóng → Continue → menu → Continue. Network ghi HTTP200 cùng origin cho năm MP3 giọng và birthday-music.json; code src/public không có URL âm thanh bên ngoài. WebAudio ghi AudioBufferSource/Gain sau tải, cùng context chạy và currentTime tăng 65.501 → 89.192 khi mở thư → 113.120 ở màn Continue sau đóng; không có tạo/hủy node hoặc đổi context qua thư. Menu làm context suspended, resume được kiểm tra riêng. Console warn/error rỗng trong lượt drive. Evidence: `artifacts/local/browser/continuous-music/`; ảnh `letter-open.png`. Trace tải đầu bị truncated nên không coi là log mạng đầy đủ cho mọi tài nguyên; không suy âm thanh nghe được hoặc iPhone thật từ WebAudio telemetry.
+
+Tactile-story bên dưới là baseline lịch sử trước soundtrack. Netlify vẫn do người dùng upload ZIP; iPhone Safari/Chrome thật, nghe qua loa và hiệu năng thiết bị thật chưa được xác minh.
+
+## Tactile-story — baseline trước soundtrack
 
 Build kiểm tra: `index-DZ6JhQKc.js`, 637.94 kB (gzip 166.28 kB), CSS `index-DqlwUTsJ.css`. Vite còn cảnh báo chunk lớn hơn 500 kB; đây chưa phải phép đo tốc độ tải hoặc FPS trên iPhone. Canonical pipeline `run.py` đã exit 0 ở cả comment-lint, worktree-lint, TypeScript, Vitest và build; log hiện tại ghi 78/78 test trong 8 file. Receipt/log tại `.git/harness-ci/`; phải đối chiếu input hashes và revision sau mỗi lần sửa, không dùng một receipt cũ để chứng minh revision mới.
 
@@ -25,7 +35,7 @@ Manager đã chạy lại toàn tuyến bằng control công khai trên build cu
 
 ### Giới hạn hiện tại
 
-- `birthdayContent.musicUrl` đang `null`: người dùng đang chọn nhạc. Có lifecycle chờ cue lộ bánh, preload sau gesture, pause/resume và loop; chưa có bài nhạc thực để nghe hoặc xác nhận thời điểm tải/phát trong trình duyệt.
+- Giới hạn lịch sử tactile-story: musicUrl còn null ở baseline đó; đã thay bằng nhạc cục bộ trong continuous-music bên trên.
 - iPhone Safari/Chrome thật, notch/browser bars/cuộc gọi, FPS và máy iPhone tối thiểu chưa được kiểm tra. Desktop touch emulation không thay thế thiết bị thật.
 - Sprite front/back vẫn là still art; choreography sửa không đồng nghĩa đã có walk sheets hoặc người dùng đã duyệt motion.
 - WebGL context recovery thật, toàn bộ bàn phím, mọi trạng thái lỗi và các hàng Drive chưa có ghi nhận riêng chưa được xác nhận.
@@ -129,7 +139,7 @@ Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật
 - Canvas ở `#world canvas`; shell loading `.loading-screen`, lỗi `.fallback-screen`, dọc `.portrait-screen`, pause `.resume-screen`. Loading/portrait/fallback không có đường đọc thư tắt.
 - WebGL/asset lỗi phải đưa tới fallback với Thử mở lại; chưa đánh pass lỗi thật nếu mới chỉ test mock.
 - Mặc định âm thanh ON và full motion, kể cả save cũ. Trình duyệt vẫn cần gesture để mở audio context. Menu chỉ Tiếp tục và Quay lại từ hành tinh; không còn checkbox âm/chuyển động hay Xem nhanh.
-- Năm clip local trong `/assets/audio/` dành cho Usagi/Hachiware; Chiikawa dùng tổng hợp. Xem [nguồn âm](AUDIO-SOURCES.md). Không có microphone hoặc đăng nhập. Nhạc sinh nhật đang null/chờ file, không có nhạc thay thế tự chế.
+- Năm clip local trong `/assets/audio/` dành cho Usagi/Hachiware; Chiikawa dùng tổng hợp. Xem [nguồn âm](AUDIO-SOURCES.md). Không có microphone hoặc đăng nhập. Nhạc sinh nhật Sharou Track 2 được giải gói từ birthday-music.json cùng origin.
 - Kiểm tra key `ngot-birthday-v1` với envelope v2; dữ liệu hỏng hoặc storage không khả dụng không được crash.
 
 ## Drive
@@ -144,7 +154,7 @@ Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật
 | Cầu lá | Chạm chính lá để chọn → chạm lại đặt → chờ completion → chạm cầu lá | Chạm nền không làm nhiệm vụ; hai đầu lá tựa đá; không qua khi đang đặt; trio qua cầu theo thứ tự |
 | Đồng cỏ | Sau crossing → đọc thoại → chạm nền đi tiếp | Đồi và đường uốn lượn, chưa thấy nhà; đi tiếp riêng mới tới cottage, movement giữ hướng và khoảng cách hợp lý |
 | Đào | Sau thoại cottage, chạm xẻng/gò đất | Chạm nền không đào; hộp được đào/phủi/mở tại sân; bánh chỉ lộ đúng nhịp |
-| Nhạc lộ bánh | Khi có file được chọn, chạy từ trước dig qua reveal | Không phát trước khi lộ bánh; bắt đầu theo cue, không restart theo thoại; pause/resume giữ vị trí. Hiện chờ nhạc, chưa kiểm chứng nghe thực |
+| Nhạc lộ bánh | Chạy từ trước dig qua reveal | Không phát trước khi lộ bánh; bắt đầu theo cue, không restart theo thoại; pause/resume giữ vị trí. Có test cue; chưa nghe trên iPhone thật |
 | Trải khăn | Sau reveal và thoại, chạm khăn gấp | Không có khăn tương tác trước đào; khăn mở tại chỗ rồi đặt bánh; không wipe lá/travel lại; lời chúc sau completion |
 | Sinh nhật | Sau thoại picnic, chạm nến trên bánh | Không dùng microphone; nến tắt, có động tác chúc mừng/sao/pháo giấy; không che mặt; chạm nền sau đó vào freeplay tại chỗ |
 | Đồ chơi | Chạm sao, lá và ba nhân vật trong canvas | Vùng chạm gắn đồ vật, nền không kích hoạt; text/hình cùng ý nghĩa, sao không bị mặt/khăn che; lặp được |

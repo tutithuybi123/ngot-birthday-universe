@@ -58,7 +58,7 @@ export function mountApp(root: HTMLElement) {
   const menu = get<HTMLDialogElement>('.menu-dialog');
   const letter = get<HTMLDialogElement>('.letter-dialog');
   const actionButton = get<HTMLButtonElement>('.keyboard-action');
-  const pauses = new Set<string>();
+  const pauses = new Map<string, boolean>();
   let world: World | undefined;
   let loaded = false;
   let loadGeneration = 0;
@@ -79,21 +79,26 @@ export function mountApp(root: HTMLElement) {
     get('.letter-copy').append(element);
   }
 
+  function syncAudioPause(state: Readonly<GameState>) {
+    if (state.paused || !loaded) audio.pause({ music: !loaded || [...pauses.values()].some(Boolean) });
+    else audio.resume();
+  }
+
   function syncPause() {
     controller.dispatch({ type: pauses.size ? 'pause' : 'resume' });
-    if (pauses.size) audio.pause();
-    else audio.resume();
+    syncAudioPause(controller.getState());
     get('.resume-screen').hidden = !pauses.has('resume') || pauses.has('portrait') || pauses.has('hidden') || pauses.has('context') || menu.open || letter.open || !loaded;
   }
 
   function suspend(reason: string) {
-    pauses.add(reason);
+    pauses.set(reason, reason !== 'letter');
     syncPause();
   }
 
   function release(reason: string, explicit = false) {
+    const blocksMusic = pauses.get(reason) ?? true;
     if (!pauses.delete(reason)) return;
-    if (!explicit) pauses.add('resume');
+    if (!explicit) pauses.set('resume', (pauses.get('resume') ?? false) || blocksMusic);
     syncPause();
   }
 
@@ -155,10 +160,10 @@ export function mountApp(root: HTMLElement) {
     if (lastAnimation !== undefined && !state.animation) blockedUntil = performance.now() + 280;
     if (activeCue && !validateWorldCue(state, activeCue)) activeCue = null;
     if (state.scene !== 'freeplay' || state.animation) activeReaction = null;
+    syncAudioPause(state);
     audio.setEnabled(state.sound);
     if (state.cakeRevealed) audio.startMusic();
     else if (state.scene === 'orbit' || state.scene === 'forest') audio.stopMusic();
-    if (state.paused) audio.pause();
     lastAnimation = state.animation?.token;
     root.dataset.scene = state.scene;
     paintStory(state);
@@ -270,7 +275,7 @@ export function mountApp(root: HTMLElement) {
   async function loadWorld() {
     const generation = ++loadGeneration;
     loaded = false;
-    audio.pause();
+    syncAudioPause(controller.getState());
     if (!controller.getState().cakeRevealed) audio.stopMusic();
     world?.dispose();
     world = undefined;
