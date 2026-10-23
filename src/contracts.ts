@@ -3,7 +3,7 @@ export const sceneIds = ['orbit', 'forest', 'trail', 'waterfall', 'meadow', 'cot
 export type SceneId = (typeof sceneIds)[number];
 export type CharacterId = 'chiikawa' | 'hachiware' | 'usagi';
 export type ToyId = CharacterId | 'stars' | 'leaf' | 'tin';
-export type AnimationKind = 'enter' | 'travel' | 'placeLeaf' | 'cross' | 'dig' | 'preparePicnic' | 'celebrate';
+export type AnimationKind = 'enter' | 'travel' | 'placeLeaf' | 'cross' | 'dig' | 'preparePicnic' | 'celebrate' | 'openTin';
 
 export interface GameState {
   scene: SceneId;
@@ -13,6 +13,7 @@ export interface GameState {
   cakeRevealed: boolean;
   picnicPrepared: boolean;
   candleBlown: boolean;
+  letter: 'hidden' | 'revealed' | 'read';
   animation: { kind: AnimationKind; token: number } | null;
   paused: boolean;
   reducedMotion: boolean;
@@ -24,6 +25,12 @@ export type GameAction =
   | { type: 'primary' }
   | { type: 'leafSelect' }
   | { type: 'leafPlace' }
+  | { type: 'leafCross' }
+  | { type: 'digStart' }
+  | { type: 'picnicStart' }
+  | { type: 'candleBlow' }
+  | { type: 'tinOpen' }
+  | { type: 'letterRead' }
   | { type: 'animationDone'; token: number }
   | { type: 'skipAnimation' }
   | { type: 'skipDialogue' }
@@ -45,6 +52,7 @@ export interface WorldCue {
   text: string;
   speaker?: CharacterId;
   scene: SceneId;
+  music?: 'birthday';
 }
 
 export interface WorldReaction {

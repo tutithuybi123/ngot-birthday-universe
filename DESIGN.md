@@ -130,9 +130,9 @@ Self-host Nunito Vietnamese and Latin at weights 400, 700 and 800. Dialogue uses
 
 ## Layout
 
-The game fills the viewport. Scene title and menu sit at the top edges; a speech surface and action row occupy the bottom 23%, increasing to 25% below 500px height in landscape. Reserve this region when framing faces and interactive props. Safe-area insets and visualViewport height account for browser/system UI; verify on real iPhone before accepting.
+The game fills the viewport. Only the menu sits at the top edge; no scene title spoils the reveal. An auto-height speech surface sits at the bottom with a separate speaker row and sentence row. There is no visible next button, action row or permanent toy toolbar. Reserve the speech region when framing faces and interactive props. Safe-area insets and visualViewport height account for browser/system UI; verify on real iPhone before accepting.
 
-Desktop keeps an ordinary browser window. Coarse-pointer portrait shows a rotation invitation with direct letter access, pauses the journey and preserves its meaning. The letter is independently scrollable. Surface composition belongs to the game stage; no scene card grid or scrollable marketing page.
+Desktop keeps an ordinary browser window. Coarse-pointer portrait shows a rotation invitation, pauses the journey and preserves its progress. The discovered letter is independently scrollable. Surface composition belongs to the game stage; no scene card grid or scrollable marketing page.
 
 ## Elevation & Depth
 
@@ -144,9 +144,11 @@ Rounded brown contours, broad calm color shapes and gentle surface shading follo
 
 ## Components
 
-The primary action names the scene-specific next step and is disabled while cinematic or paused. The compact menu exposes continue, letter, quick dialogue, audio, reduced motion and replay choices. Settings use native checkboxes. Letter, loading, error/retry, portrait and explicit resume are real shell states, each with readable Vietnamese copy and letter access where needed.
+Tap the narrative surface to advance dialogue or continue travelling. Puzzle actions require the visible object: leaf, mound/shovel, folded cloth and cake/candle. There is no green next button. The compact menu exposes only continue and restart from the planet; resume exposes only continue. Sound is on and full motion is the default, including restored saves. Loading, error/retry, portrait and resume remain real shell states with readable Vietnamese copy.
 
-Focus uses a 3px warm outline with 4px offset. Hover changes surface color, active moves controls down 1px, disabled controls dim and stop responding. Freeplay controls name the three friends, paper stars, little leaf and tin.
+Focus uses a 3px warm outline with 4px offset. Hover changes control surfaces; active moves controls down 1px. Keyboard controls become visible on focus. Freeplay uses the three friends and visible paper stars, little leaf and tin. Opening the tin reveals an envelope; only a later envelope tap opens the letter. No direct letter shortcut precedes discovery.
+
+The meadow uses rolling silhouettes, an undulating ground mesh and a narrowing S road. Hachiware leads the group, Chiikawa follows and Usagi catches up with a distinct delay. The final clearing keeps each prop in a stable location. Cake discovery precedes the folded cloth. The birthday begins warmly at cake reveal, then the candle celebration adds Usagi's double hop, rising stars and confetti. User-selected music is configured in content.ts and starts at first cake visibility; the pending null value does not play a substitute track.
 
 Transitions must express causality and deliberate character action. Current choreography is under revision after user feedback; do not call the presence of transform animation a finished performance. Reduced motion must preserve every story action and dialogue line while avoiding fast camera movement.
 

@@ -8,13 +8,13 @@ Phản hồi mới nhất chỉ ra nhiều lỗi animation và logic chưa tự 
 
 `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`
 
-Chạm hành tinh để ghé rừng, đọc lời mời, theo dấu, chọn và đặt lá làm cầu, khám phá căn nhà rồi đào chiếc hộp kín. Bánh chỉ xuất hiện ở cuối cutscene sau khi hộp được phủi sạch và mở ra. Qua suối dẫn ra đồng cỏ chưa thấy nhà; xác nhận thêm mới tới sân nhà. Đào, trải khăn, đặt bánh và chơi tự do diễn ra cùng bãi cỏ, không chuyển địa điểm giữa các bước. Thổi nến bằng nút, sau đó có thể ở lại nghịch sao giấy, lá nhỏ, hộp bánh và ba người bạn.
+Chạm vùng truyện để ghé rừng, đọc từng câu và đi tiếp. Sau thoại, chạm đúng chiếc lá để chọn/đặt/qua suối; chạm xẻng hoặc gò đất để đào hộp. Bánh lộ trước, sau đó chạm khăn gấp để trải picnic. Chạm bánh/nến để ăn mừng; ở lại chơi sao, lá và ba người bạn. Hộp còn giấu phong thư: chạm hộp để tìm, rồi chạm thư để đọc. Qua suối dẫn ra đồng đồi chưa thấy nhà; đi thêm mới tới sân nhà. Đào, trải khăn và chơi tự do diễn ra cùng bãi cỏ.
 
 Hành tinh mở đầu là mesh cầu thật với lớp mây quay khác tốc độ; không có nhà, thác, bánh hoặc tuyến nhiệm vụ trên bề mặt. Các cảnh mặt đất được dựng riêng bằng code. Nhân vật dùng PNG chính thức đã chấp nhận, crop bỏ nhãn, giữ tỉ lệ; chuyển động bằng transform ảnh still, chưa có sprite sheet đi bộ vẽ riêng.
 
-Điện thoại dùng khung ngang. Thiết bị có con trỏ thô ở khung dọc hiện lời mời xoay và vẫn đọc được thư. PC dùng cửa sổ thường. Enter/Space thực hiện thao tác chính khi focus ngoài control; Esc mở menu; Tab dùng các nút DOM. Chạm đúp và thao tác trong chuyển cảnh bị chặn, không xếp hàng.
+Điện thoại dùng khung ngang. Thiết bị có con trỏ thô ở khung dọc hiện lời mời xoay và giữ đúng tiến trình. PC dùng cửa sổ thường. Enter/Space thực hiện thao tác hiện tại khi focus ngoài control; Esc mở menu; Tab dùng control bàn phím. Chạm đúp, kéo tay và thao tác trong chuyển cảnh bị chặn, không xếp hàng.
 
-Âm thanh mặc định bật, chuyển động đầy đủ; áp dụng cả khi mở save cũ. Web Audio bắt đầu sau lần chạm đầu tiên, phát clip phản ứng ngắn theo nhân vật/nội dung: ba clip Usagi, hai clip Hachiware; Chiikawa dùng âm tổng hợp. Clip là nguồn cộng đồng do người dùng gửi, không phải chứng nhận nguồn chính thức hay quyền sử dụng; xem [nguồn và SHA-256](docs/AUDIO-SOURCES.md). Menu chỉ có Tiếp tục và Quay lại từ hành tinh; màn tạm dừng chỉ có Tiếp tục. Không có nhạc nền. Lời chúc mặc định chung, không chữ ký, sửa tại [src/content.ts](src/content.ts). Thoại nằm ở [src/story/script.ts](src/story/script.ts).
+Âm thanh mặc định bật, chuyển động đầy đủ; áp dụng cả khi mở save cũ. Web Audio bắt đầu sau lần chạm đầu tiên, phát clip phản ứng ngắn theo nhân vật/nội dung: ba clip Usagi, hai clip Hachiware; Chiikawa dùng âm tổng hợp. Clip là nguồn cộng đồng do người dùng gửi, không phải chứng nhận nguồn chính thức hay quyền sử dụng; xem [nguồn và SHA-256](docs/AUDIO-SOURCES.md). Menu chỉ có Tiếp tục và Quay lại từ hành tinh; màn tạm dừng chỉ có Tiếp tục. Nhạc người dùng đang chọn: đặt file nguyên bản vào public/assets/audio và điền musicUrl trong src/content.ts; nhạc chỉ bắt đầu khi bánh lộ, độc lập với tiếng thoại. Khi musicUrl là null không phát nhạc nền. Lời chúc mặc định chung, không chữ ký, sửa tại [src/content.ts](src/content.ts). Thoại nằm ở [src/story/script.ts](src/story/script.ts).
 
 ## Chạy local
 

@@ -1,44 +1,36 @@
-# Luồng chơi hiện tại
+# Luồng chơi
 
-Revision ngày 23/10/2026 theo [kế hoạch sông và đồng cỏ](superpowers/plans/2026-10-23-river-meadow.md). Đây là mô tả implementation và tiêu chí cần kiểm chứng; kết quả chạy thực tế tách riêng ở [VERIFICATION.md](VERIFICATION.md).
+Revision 23/10 theo [kế hoạch tương tác](superpowers/plans/2026-10-23-tactile-story.md). Kết quả chạy tách riêng ở [VERIFICATION.md](VERIFICATION.md).
 
 `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`
 
-## Cổng tiến trình
+## Chạm và hành động
 
-| Cảnh | Hành động và kết quả |
+| Cảnh | Cách chơi |
 | --- | --- |
-| `orbit` | Chạm cầu hoặc **Ghé thăm** tạo token enter; hoàn tất mới mở thoại rừng. Cầu không chứa địa điểm hay phần thưởng của tuyến sau |
-| `forest` | Đọc lời mời, xác nhận rồi travel tới trail |
-| `trail` | Đọc dấu vụn/quả sồi, xác nhận rồi travel tới waterfall |
-| `waterfall` | Lá shore → selected; đặt lá tạo token placeLeaf, vẫn selected đến completion. Chỉ khi placed mới được cross. Qua xong commit crossed rồi travel tới meadow |
-| `meadow` | Đồng cỏ không thấy nhà; đọc thoại, **Đi tiếp tới nhà** mới travel tới cottage |
-| `cottage` | Đọc giấy/xẻng/gò đất trước sân; **Đào cùng nhau** đổi sang dig và khởi động đào tại chỗ, không travel |
-| `dig` | Token dig hoặc **Bỏ qua** đưa đến reveal. Sau thoại reveal, **Trải khăn picnic** khởi động preparePicnic cùng sân |
-| `picnic` | Completion chuẩn bị commit picnicPrepared=true rồi mới mở thoại chúc. **Thổi nến** tạo celebrate; hoàn tất vẫn chờ **Ở lại chơi**, vào freeplay trực tiếp |
-| `freeplay` | Đồ chơi phát phản ứng hình/câu ngắn, không đổi scene hoặc semantic progress. Replay từ forest hoặc orbit là lựa chọn riêng |
+| Hành tinh | Chạm vùng truyện để vào rừng. Hành tinh không lộ phần thưởng hay địa điểm sau |
+| Rừng, lối mòn | Chạm để đọc từng câu rồi cùng đi tiếp |
+| Thác | Sau thoại, chạm lá bên bờ để chọn, chạm lại để đặt. Đợi lá nằm vững, chạm lá cầu để qua suối |
+| Đồng đồi | Đọc thoại, chạm đi tiếp theo đường uốn tới nhà. Nhà chưa hiện trong cảnh này |
+| Sân nhà | Đọc dấu gợi ý rồi chạm xẻng/gò đất để đào tại chỗ |
+| Đào bánh | Xem đào, phủi và mở hộp. Bánh xuất hiện trước khi có khăn gấp. Đọc thoại, chạm khăn để trải và đặt bánh |
+| Picnic | Đọc lời chúc, chạm bánh/nến để ước và ăn mừng. Sau lễ chạm để ở lại chơi |
+| Chơi tự do | Chạm nhân vật, sao và lá để chơi. Gợi ý trong hộp còn gì → chạm hộp mở thư → chạm phong thư để đọc |
 
-Thác bên phải, nước chảy về trái phía trước; cầu lá bắc qua suối nông. Nhà, đào, trải khăn và freeplay dùng cùng bãi cỏ mở với vị trí đạo cụ nhất quán. Bánh chưa hiện trước khi hộp kín được đào, phủi và mở. Nhãn góc trái trên đã bỏ để giữ bất ngờ.
+Chạm nền chỉ tiến lời thoại và những đoạn đi tiếp; không chọn/đặt lá, đào, trải khăn, thổi nến hoặc tìm thư thay người chơi. Chạm đã xử lý bởi đạo cụ không đồng thời chạy thoại. Kéo tay, chạm đúp sát nhau, input lúc animation hoặc pause không được xếp hàng.
 
-## Input và thoại
+World gửi caption theo token animation. Completion sai token, callback world đã thay thế và hành động sai giai đoạn không đổi tiến trình. Cảnh sân nhà, đào, picnic và freeplay dùng cùng địa điểm; không wipe lá hay cho nhóm rời sân giữa các thao tác.
 
-Một câu hiện nguyên dòng. **Tiếp** tiến một dòng; **Xem nhanh** chỉ bỏ phần thoại hiện tại tới hành động chờ. Không có hàng đợi tap; animation/travel chặn hành động tiếp và token cũ/lặp không được commit. Chọn lá rồi đặt lá bằng nút hoặc raycast là đường chơi hỗ trợ; không yêu cầu kéo chính xác. Enter/Space gọi hành động chính khi focus ngoài control, Esc mở menu và Tab tới control DOM.
+## Âm thanh
 
-Caption do world gửi theo token animation. Phản ứng freeplay từ canvas và nút DOM dùng cùng callback; shell chỉ nhận lúc loaded, không pause và ở freeplay. Callback của world bị thay thế không được cập nhật UI/truyện. Âm bị hủy khi pause/mute hoặc thoại mới, không phát chồng sau decode chậm.
+Mặc định bật, full motion. WebAudio mở sau gesture; giọng nhân vật ngắn tách khỏi nhạc. `src/content.ts` có `musicUrl`, để null khi người dùng còn chọn bài. Sau khi nhận file, đặt file nguyên bản vào `public/assets/audio/` và điền đường dẫn `/assets/audio/...`; không có request tới file giả khi null. Nhạc được chuẩn bị sau gesture, chỉ bắt đầu khi bánh xuất hiện. Đổi thoại không khởi động lại nhạc; pause tiếp tục giữ vị trí. Quay lại hành tinh dừng nhạc.
 
-## Pause và checkpoint
+Usagi/Hachiware có năm clip người dùng gửi; Chiikawa là âm tổng hợp. Nguồn và checksum ở [AUDIO-SOURCES.md](AUDIO-SOURCES.md). Chưa có bài nhạc người dùng chọn trong repo.
 
-Menu, thư, portrait, hidden tab và context loss có lý do pause độc lập; bỏ một lý do không tự xóa lý do khác. Tiếp tục cần thao tác rõ, không phát lại input đã chạm. Pause trong phiên giữ elapsed của renderer; reload chỉ giữ mốc semantic, không frame.
+## Pause, bàn phím và lưu
 
-- Storage key vẫn `ngot-birthday-v1`, nhưng envelope hiện là **version 2**. Bản v1 bị từ chối để reset an toàn về orbit; không migration tiến trình v1 sang tuyến mới.
-- Checkpoint kiểm tra scene/phase và tổ hợp leaf, cake, picnicPrepared, candle; dữ liệu sai hoặc storage bị chặn không được làm crash đường chơi/đọc thư.
-- Reload giữa placement về selected/ready để đặt lại. Cầu/qua suối đã commit giữ nguyên.
-- Acceptance STATE-03 giữ dig là giao dịch atomic: chưa commit reveal thì reload về dig/ready, chạm **Đào cùng nhau** để đào lại bằng token mới. Không lưu riêng các đoạn đào/phủi/mở. Reveal và dòng thoại đã commit được giữ.
-- Reload giữa chuẩn bị picnic về picnic/ready với picnicPrepared=false; **Trải khăn picnic** phát lại chuẩn bị, không được nhảy thẳng tới nến.
-- Lựa chọn âm/chuyển động được lưu trong checkpoint hợp lệ. Replay trong phiên giữ lựa chọn đó.
+Menu chỉ có Tiếp tục và Quay lại từ hành tinh. Màn tiếp tục chỉ có Tiếp tục. Menu/thư, tab ẩn, portrait và mất context có lý do pause riêng; gỡ một lý do không gỡ lý do khác. Điện thoại dọc mời xoay ngang; PC dùng cửa sổ thường.
 
-## Freeplay và thư
+Enter/Space hỗ trợ thao tác hiện tại khi focus ngoài control; Tab tới control cho bàn phím và Escape mở menu. Các control nhiệm vụ cho bàn phím không phải nút xanh luôn hiện trong game. Bàn phím không bỏ qua các cổng nhiệm vụ của reducer.
 
-Sao giấy thành bánh kỷ niệm; lá nhỏ nâng lời chúc; hộp có lời cảm ơn; từng bạn có phản ứng riêng. Có thể lặp/reset phản ứng. Lá cầu ở thác không biến thành lá đồ chơi. Thư có trong menu, portrait, loading, fallback và pause.
-
-Điện thoại dọc hiện lời mời xoay và giữ tiến trình; không khóa hướng bằng quyền hệ thống. Âm mặc định OFF, bật sau gesture; không microphone. Chi tiết clip và fallback ở [AUDIO-SOURCES.md](AUDIO-SOURCES.md). Real iPhone, chất lượng chuyển động và deployment cần evidence riêng.
+Storage key `ngot-birthday-v1`, envelope v2. V1 bị từ chối; save v2 trước khi có thư được bổ sung trạng thái thư hidden. Dữ liệu mâu thuẫn bị loại. Reload giữa đặt lá về selected; giữa đào về dig/ready; giữa trải khăn về picnic/ready chưa chuẩn bị; giữa mở hộp về hidden để mở lại. Các mốc hoàn tất giữ nguyên; thư đã tìm được vẫn xuất hiện. Không tự mở dialog thư lúc restore. Nội dung thư sửa tại `src/content.ts`.

@@ -1,5 +1,6 @@
 export const birthdayContent = {
   recipient: 'Ngọt',
+  musicUrl: null as string | null,
   title: 'Chúc mừng sinh nhật Ngọt!',
   paragraphs: [
     'Chúc Ngọt có một ngày sinh nhật thật vui, được làm những điều mình thích và có thật nhiều khoảnh khắc ấm áp.',

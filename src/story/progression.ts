@@ -5,7 +5,7 @@ import { scripts } from './script';
 let latestToken = 0;
 
 export function createInitialState(): GameState {
-  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, picnicPrepared: false, candleBlown: false, animation: null, paused: false, reducedMotion: false, sound: true };
+  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, picnicPrepared: false, candleBlown: false, letter: 'hidden', animation: null, paused: false, reducedMotion: false, sound: true };
 }
 
 function enterScene(state: GameState, scene: SceneId): GameState {
@@ -30,6 +30,7 @@ function settle(state: GameState): GameState {
     case 'dig': return { ...state, animation: null, phase: 'dialogue', dialogueIndex: 0, cakeRevealed: true };
     case 'preparePicnic': return { ...enterScene(state, 'picnic'), picnicPrepared: true };
     case 'celebrate': return { ...state, animation: null, phase: 'ready', candleBlown: true };
+    case 'openTin': return { ...state, animation: null, phase: 'freeplay', letter: 'revealed' };
     default: return state;
   }
 }
@@ -53,23 +54,25 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
     return next < scripts[state.scene].length ? { ...state, dialogueIndex: next } : { ...state, phase: 'ready', dialogueIndex: 0 };
   }
   if (action.type === 'skipDialogue' && state.phase === 'dialogue') return { ...state, phase: 'ready', dialogueIndex: 0 };
+  if (state.phase === 'freeplay') {
+    if (action.type === 'tinOpen' && state.letter === 'hidden') return animate(state, 'openTin');
+    if (action.type === 'letterRead' && state.letter !== 'hidden') return { ...state, letter: 'read' };
+    return state;
+  }
   if (state.phase !== 'ready') return state;
   if (action.type === 'leafSelect' && state.scene === 'waterfall' && state.leaf === 'shore') return { ...state, leaf: 'selected' };
   if (action.type === 'leafPlace' && state.scene === 'waterfall' && state.leaf === 'selected') return animate(state, 'placeLeaf');
+  if (action.type === 'leafCross' && state.scene === 'waterfall' && state.leaf === 'placed') return animate(state, 'cross');
+  if (action.type === 'digStart' && (state.scene === 'cottage' || state.scene === 'dig') && !state.cakeRevealed) return animate(enterScene(state, 'dig'), 'dig');
+  if (action.type === 'picnicStart' && state.cakeRevealed && !state.picnicPrepared && (state.scene === 'dig' || state.scene === 'picnic')) return animate(enterScene(state, 'picnic'), 'preparePicnic');
+  if (action.type === 'candleBlow' && state.scene === 'picnic' && state.picnicPrepared && !state.candleBlown) return animate(state, 'celebrate');
   if (action.type !== 'primary') return state;
   switch (state.scene) {
     case 'orbit': return animate(state, 'enter');
     case 'forest': return travel(state, 'trail');
     case 'trail': return travel(state, 'waterfall');
-    case 'waterfall':
-      if (state.leaf === 'shore') return { ...state, leaf: 'selected' };
-      if (state.leaf === 'selected') return animate(state, 'placeLeaf');
-      if (state.leaf === 'placed') return animate(state, 'cross');
-      return state;
     case 'meadow': return travel(state, 'cottage');
-    case 'cottage': return animate(enterScene(state, 'dig'), 'dig');
-    case 'dig': return state.cakeRevealed ? animate(enterScene(state, 'picnic'), 'preparePicnic') : animate(state, 'dig');
-    case 'picnic': return !state.picnicPrepared ? animate(state, 'preparePicnic') : state.candleBlown ? enterScene(state, 'freeplay') : animate(state, 'celebrate');
+    case 'picnic': return state.candleBlown ? enterScene(state, 'freeplay') : state;
     default: return state;
   }
 }

@@ -13,6 +13,10 @@ function platform(resume: () => Promise<void> = () => Promise.resolve()) {
   return { context, oscillators, sources, factory: () => context as unknown as AudioContext };
 }
 
+async function settleAudio() {
+  for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
+}
+
 describe('gesture-unlocked speech reactions', () => {
   it('stays silent while disabled or before a gesture and identifies synthetic fallback honestly', async () => {
     const runtime = platform();
@@ -39,7 +43,7 @@ describe('gesture-unlocked speech reactions', () => {
     await unlocked;
     await speech;
     expect(runtime.oscillators).toHaveLength(0);
-    expect(runtime.context.suspend).toHaveBeenCalledOnce();
+    expect(runtime.context.suspend).toHaveBeenCalledTimes(2);
   });
   it('stops previous speech before another character and cancels it on mute', async () => {
     const runtime = platform();
@@ -104,5 +108,62 @@ describe('gesture-unlocked speech reactions', () => {
     expect(runtime.sources[0].buffer).toBe(await loadBuffer.mock.results[0].value);
     await audio.speak('hachiware', 'Ở đó có gì nhỉ?');
     expect(runtime.sources[1].buffer).toBe(await loadBuffer.mock.results[1].value);
+  });
+  it('preloads the chosen music but waits for the reveal and keeps it through voice changes', async () => {
+    const runtime = platform();
+    const loadBuffer = vi.fn(async () => ({ duration: 30 }) as AudioBuffer);
+    const audio = createAudio({ contextFactory: runtime.factory, clips: {}, musicUrl: '/assets/audio/birthday.mp3', loadBuffer });
+    audio.setEnabled(true);
+    await audio.unlock();
+    expect(loadBuffer).toHaveBeenCalledWith(runtime.context, '/assets/audio/birthday.mp3');
+    expect(runtime.sources).toHaveLength(0);
+    audio.startMusic();
+    await settleAudio();
+    expect(runtime.sources).toHaveLength(1);
+    expect(runtime.sources[0].start).toHaveBeenCalledWith(0, 0);
+    await audio.speak('chiikawa');
+    audio.cancel();
+    audio.startMusic();
+    await settleAudio();
+    expect(runtime.sources).toHaveLength(1);
+    expect(runtime.sources[0].stop).not.toHaveBeenCalled();
+    runtime.context.currentTime = 12;
+    audio.pause();
+    expect(runtime.sources[0].stop).toHaveBeenCalledOnce();
+    audio.resume();
+    await settleAudio();
+    expect(runtime.sources[1].start).toHaveBeenCalledWith(0, 12);
+    expect(loadBuffer).toHaveBeenCalledOnce();
+  });
+  it('cancels a music decode on pause and starts only once after explicit resume', async () => {
+    let resolve!: (value: AudioBuffer) => void;
+    const runtime = platform();
+    const audio = createAudio({ contextFactory: runtime.factory, clips: {}, musicUrl: '/assets/audio/birthday.mp3', loadBuffer: () => new Promise<AudioBuffer>(done => { resolve = done; }) });
+    audio.setEnabled(true);
+    await audio.unlock();
+    audio.startMusic();
+    audio.pause();
+    resolve({ duration: 30 } as AudioBuffer);
+    await settleAudio();
+    expect(runtime.sources).toHaveLength(0);
+    audio.resume();
+    await settleAudio();
+    expect(runtime.sources).toHaveLength(1);
+    audio.stopMusic();
+    audio.resume();
+    await settleAudio();
+    expect(runtime.sources).toHaveLength(1);
+  });
+  it('does not fetch a placeholder or invent music when no track is supplied', async () => {
+    const runtime = platform();
+    const loadBuffer = vi.fn();
+    const audio = createAudio({ contextFactory: runtime.factory, clips: {}, musicUrl: null, loadBuffer });
+    audio.setEnabled(true);
+    await audio.unlock();
+    audio.startMusic();
+    await settleAudio();
+    expect(loadBuffer).not.toHaveBeenCalled();
+    expect(runtime.sources).toHaveLength(0);
+    expect(runtime.oscillators).toHaveLength(0);
   });
 });

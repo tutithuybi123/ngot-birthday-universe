@@ -13,6 +13,7 @@ export const localVoiceClips: Partial<Record<CharacterId, string[]>> = {
 
 interface AudioOptions {
   clips?: Partial<Record<CharacterId, string | string[]>>;
+  musicUrl?: string | null;
   contextFactory?: () => AudioContext;
   loadBuffer?: (context: AudioContext, url: string) => Promise<AudioBuffer>;
 }
@@ -33,6 +34,13 @@ export function createAudio(options: AudioOptions = {}) {
   let pendingUnlock: Promise<void> | undefined;
   let generation = 0;
   let active: OscillatorNode | AudioBufferSourceNode | undefined;
+  let paused = false;
+  let musicWanted = false;
+  let musicGeneration = 0;
+  let musicPending = false;
+  let musicSource: AudioBufferSourceNode | undefined;
+  let musicStartedAt = 0;
+  let musicOffset = 0;
 
   function cancel() {
     generation += 1;
@@ -48,6 +56,41 @@ export function createAudio(options: AudioOptions = {}) {
     return buffers.get(url)!;
   }
 
+  function stopMusicSource(preserve: boolean) {
+    musicGeneration += 1;
+    musicPending = false;
+    if (preserve && context && musicSource) musicOffset += Math.max(0, context.currentTime - musicStartedAt);
+    if (!preserve) musicOffset = 0;
+    const source = musicSource;
+    musicSource = undefined;
+    if (source) {
+      try { source.stop(); } catch { source.disconnect(); }
+    }
+  }
+
+  async function playMusic() {
+    if (disposed || !enabled || paused || !musicWanted || !unlocked || !context || !options.musicUrl || musicSource || musicPending) return;
+    musicPending = true;
+    const request = musicGeneration;
+    await pendingUnlock;
+    const decoded = await buffer(options.musicUrl);
+    if (request !== musicGeneration) return;
+    musicPending = false;
+    if (!decoded || disposed || !enabled || paused || !musicWanted || !unlocked || musicSource) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = decoded;
+    source.loop = true;
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(0.2, context.currentTime + 1.4);
+    source.connect(gain);
+    gain.connect(context.destination);
+    musicSource = source;
+    musicStartedAt = context.currentTime;
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start(0, decoded.duration > 0 ? musicOffset % decoded.duration : 0);
+  }
+
   async function unlock() {
     if (disposed || !enabled) return;
     if (pendingUnlock) return pendingUnlock;
@@ -56,7 +99,10 @@ export function createAudio(options: AudioOptions = {}) {
       unlocked = true;
       pendingUnlock = context.resume().then(() => undefined).catch(() => { unlocked = false; }).finally(() => { pendingUnlock = undefined; });
       for (const entry of Object.values(clips)) for (const url of typeof entry === 'string' ? [entry] : entry ?? []) void buffer(url);
+      if (options.musicUrl) void buffer(options.musicUrl);
       await pendingUnlock;
+      if (paused) void context.suspend().catch(() => undefined);
+      else void playMusic();
     } catch {
       unlocked = false;
     }
@@ -73,14 +119,14 @@ export function createAudio(options: AudioOptions = {}) {
   }
 
   async function speak(character: CharacterId, text = '') {
-    if (disposed || !enabled || !unlocked || !context) return;
+    if (disposed || !enabled || paused || !unlocked || !context) return;
     cancel();
     const request = generation;
     await pendingUnlock;
-    if (disposed || !enabled || !unlocked || request !== generation) return;
+    if (disposed || !enabled || paused || !unlocked || request !== generation) return;
     const url = clipFor(character, text);
     const decoded = url ? await buffer(url) : null;
-    if (disposed || !enabled || request !== generation) return;
+    if (disposed || !enabled || paused || request !== generation) return;
     const gain = context.createGain();
     const start = context.currentTime;
     let source: OscillatorNode | AudioBufferSourceNode;
@@ -112,8 +158,16 @@ export function createAudio(options: AudioOptions = {}) {
     unlock,
     speak,
     cancel,
-    setEnabled(value: boolean) { if (enabled === value) return; enabled = value; if (!value) cancel(); },
-    pause() { cancel(); void context?.suspend().catch(() => undefined); },
-    dispose() { disposed = true; cancel(); buffers.clear(); void context?.close().catch(() => undefined); },
+    startMusic() { musicWanted = true; void playMusic(); },
+    stopMusic() { musicWanted = false; stopMusicSource(false); },
+    setEnabled(value: boolean) {
+      if (enabled === value) return;
+      enabled = value;
+      if (!value) { cancel(); stopMusicSource(true); }
+      else void playMusic();
+    },
+    pause() { paused = true; cancel(); stopMusicSource(true); void context?.suspend().catch(() => undefined); },
+    resume() { paused = false; if (unlocked) void unlock(); },
+    dispose() { disposed = true; cancel(); stopMusicSource(false); buffers.clear(); void context?.close().catch(() => undefined); },
   };
 }

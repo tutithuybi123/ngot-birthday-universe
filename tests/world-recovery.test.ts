@@ -31,7 +31,7 @@ class Canvas extends EventTarget {
   }
 }
 class Container extends EventTarget {clientWidth=844;clientHeight=390;append():void{}}
-const activeState=(kind:AnimationKind):GameState=>({...createInitialState(),scene:kind==='dig'?'dig':kind==='celebrate'||kind==='preparePicnic'?'picnic':'waterfall',phase:'animating',cakeRevealed:kind==='preparePicnic'||kind==='celebrate',leaf:kind==='cross'?'placed':'selected',animation:{kind,token:42},paused:true});
+const activeState=(kind:AnimationKind):GameState=>({...createInitialState(),scene:kind==='dig'?'dig':kind==='openTin'?'freeplay':kind==='celebrate'||kind==='preparePicnic'?'picnic':'waterfall',phase:'animating',cakeRevealed:kind==='preparePicnic'||kind==='celebrate'||kind==='openTin',picnicPrepared:kind==='openTin',leaf:kind==='cross'?'placed':'selected',animation:{kind,token:42},paused:true});
 
 beforeEach(()=>{
   runtime.renderers.length=0;
@@ -41,7 +41,7 @@ beforeEach(()=>{
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 
 describe('world recovery orchestration',()=>{
-  for(const kind of ['placeLeaf','cross','dig','preparePicnic','celebrate'] as const)it(`restores paused ${kind} on its surface and completes once after resume`,async()=>{
+  for(const kind of ['placeLeaf','cross','dig','preparePicnic','celebrate','openTin'] as const)it(`restores paused ${kind} on its surface and completes once after resume`,async()=>{
     const actions:GameAction[]=[],cues:WorldCue[]=[];
     const state=activeState(kind),container=new Container() as unknown as HTMLElement;
     const interrupted=await createWorld(container,action=>actions.push(action),cue=>cues.push(cue));
@@ -59,7 +59,7 @@ describe('world recovery orchestration',()=>{
     const pausedPoses:THREE.Vector3[]=[];roots[0].traverse(object=>{if(object instanceof THREE.Sprite)pausedPoses.push(object.parent!.position.clone());});
     drive(20);const frozen:THREE.Vector3[]=[];roots[0].traverse(object=>{if(object instanceof THREE.Sprite)frozen.push(object.parent!.position.clone());});
     expect(frozen.map((position,i)=>position.distanceTo(pausedPoses[i]))).toEqual([0,0,0]);
-    world.update({...state,paused:false});drive(140);
+    world.update({...state,paused:false});drive(160);
     expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues.length).toBeGreaterThan(0);expect(cues.every(cue=>cue.scene===state.scene)).toBe(true);
     drive(20);expect(actions).toHaveLength(1);world.dispose();
   });
@@ -113,15 +113,15 @@ describe('world recovery orchestration',()=>{
     const served=cake.position.clone(),home=graph.getObjectByName('clearing-cottage')!.position.clone();world.update({...state,scene:'freeplay',phase:'freeplay',picnicPrepared:true,candleBlown:true});
     expect(cake.position.equals(served)).toBe(true);expect(tin.position.x).toBeCloseTo(6.8);expect(graph.getObjectByName('clearing-cottage')!.position.equals(home)).toBe(true);actors.forEach((actor,i)=>expect(actor.position.equals(positions[i])).toBe(true));world.dispose();
   });
-  it('emits one meaningful reaction per toy and holds the keepsake until the next action',async()=>{
-    const reactions:WorldReaction[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,()=>{},()=>{},reaction=>reactions.push(reaction));
+  it('holds toy results while routing the tin through persistent letter discovery',async()=>{
+    const reactions:WorldReaction[]=[],actions:GameAction[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,action=>actions.push(action),()=>{},reaction=>reactions.push(reaction));
     world.update({...createInitialState(),scene:'freeplay',phase:'freeplay',cakeRevealed:true,picnicPrepared:true,candleBlown:true});const renderer=runtime.renderers[0];let clock=performance.now();
     const drive=():void=>{for(let i=0;i<90;i++){clock+=50;renderer.frame?.(clock);}};
     world.playToy('stars');world.playToy('leaf');expect(reactions.map(reaction=>reaction.toy)).toEqual(['stars']);drive();
     const graph=renderer.scene as THREE.Scene;expect(graph.getObjectByName('leaf-wish')!.visible).toBe(false);const stars=graph.getObjectByName('open-meadow')!.parent!.children.filter(object=>object.userData.toy==='stars');expect(stars[0].position.y).toBeGreaterThan(2);
-    drive();expect(stars[0].position.y).toBeGreaterThan(2);world.playToy('leaf');drive();expect(graph.getObjectByName('leaf-wish')!.visible).toBe(true);world.playToy('tin');drive();expect(graph.getObjectByName('thank-you-keepsake')!.visible).toBe(true);
+    drive();expect(stars[0].position.y).toBeGreaterThan(2);world.playToy('leaf');drive();expect(graph.getObjectByName('leaf-wish')!.visible).toBe(true);world.playToy('tin');expect(actions).toEqual([{type:'tinOpen'}]);world.update({...createInitialState(),scene:'freeplay',phase:'animating',cakeRevealed:true,picnicPrepared:true,animation:{kind:'openTin',token:44}});drive();world.update({...createInitialState(),scene:'freeplay',phase:'freeplay',cakeRevealed:true,picnicPrepared:true,letter:'revealed'});expect(graph.getObjectByName('birthday-letter')!.visible).toBe(true);
     for(const toy of ['chiikawa','hachiware','usagi'] as const){world.playToy(toy);drive();}
-    expect(reactions).toHaveLength(6);expect(new Set(reactions.map(reaction=>reaction.text)).size).toBe(6);world.dispose();
+    expect(reactions).toHaveLength(5);expect(new Set(reactions.map(reaction=>reaction.text)).size).toBe(5);expect(graph.getObjectByName('birthday-letter')!.visible).toBe(true);world.dispose();
   });
 
   it('routes a visible raycast toy through the same reaction callback',async()=>{
@@ -196,6 +196,89 @@ describe('world recovery orchestration',()=>{
     const foreground=forest.children.filter(object=>object!==backdrop);expect(foreground).toHaveLength(4);foreground.forEach(tree=>expect(tree.position.z).toBe(2));
     for(const scene of ['forest','trail'] as const){world.update({...createInitialState(),scene});expect(backdrop.position.z).toBe(0);backdrop.children.forEach(tree=>expect(tree.renderOrder).toBe(0));foreground.forEach(tree=>expect(tree.position.z).toBe(2));}
     world.dispose();
+  });
+
+  it('consumes only eligible object taps and ignores dragging, cancellation and another pointer',async()=>{
+    const actions:GameAction[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,action=>actions.push(action));
+    const ready:GameState={...createInitialState(),scene:'waterfall',phase:'ready'};world.update(ready);const renderer=runtime.renderers[0];renderer.frame?.(performance.now()+50);const graph=renderer.scene as THREE.Scene;
+    const leaf=graph.getObjectByName('river-leaf')!;vi.spyOn(THREE.Raycaster.prototype,'intersectObjects').mockReturnValue([{object:leaf} as THREE.Intersection]);
+    let clock=1000;vi.spyOn(performance,'now').mockImplementation(()=>clock);
+    const pointer=(type:string,x=400,id=1):Event=>{const event=new Event(type,{cancelable:true});Object.assign(event,{clientX:x,clientY:200,pointerId:id,isPrimary:true,button:0});renderer.domElement.dispatchEvent(event);return event;};
+    pointer('pointerdown');expect(pointer('pointerup',411).defaultPrevented).toBe(false);expect(actions).toEqual([]);
+    pointer('pointerdown');pointer('pointercancel');pointer('pointerup');expect(actions).toEqual([]);
+    pointer('pointerdown');pointer('pointerup',400,2);expect(actions).toEqual([]);
+    pointer('pointerdown');expect(pointer('pointerup').defaultPrevented).toBe(true);expect(actions).toEqual([{type:'leafSelect'}]);
+    clock+=300;world.update({...ready,phase:'dialogue'});pointer('pointerdown');expect(pointer('pointerup').defaultPrevented).toBe(false);expect(actions).toHaveLength(1);
+    for(const [leafState,type] of [['selected','leafPlace'],['placed','leafCross']] as const){clock+=300;world.update({...ready,leaf:leafState});pointer('pointerdown');expect(pointer('pointerup').defaultPrevented).toBe(true);expect(actions.at(-1)?.type).toBe(type);}
+    graph.traverse(object=>expect(object.userData.action).toBeUndefined());world.dispose();
+  });
+
+  it('reveals the letter only after opening the tin and keeps stars clear of faces',async()=>{
+    for(const [width,height] of [[844,390],[667,375]]){
+      const container=new Container();container.clientWidth=width;container.clientHeight=height;const world=await createWorld(container as unknown as HTMLElement,()=>{});const renderer=runtime.renderers.at(-1)!;
+      const state:GameState={...createInitialState(),scene:'freeplay',phase:'freeplay',cakeRevealed:true,picnicPrepared:true};world.update(state);renderer.frame?.(performance.now()+50);const graph=renderer.scene as THREE.Scene;graph.updateMatrixWorld(true);
+      const letter=graph.getObjectByName('birthday-letter')!;expect(letter.visible).toBe(false);
+      world.update({...state,letter:'revealed'});graph.updateMatrixWorld(true);expect(letter.visible).toBe(true);expect(letter.userData.target).toBe('letter');
+      const surface=graph.children.find(object=>object instanceof THREE.Group)!,camera=graph.children.find(object=>object instanceof THREE.OrthographicCamera) as THREE.OrthographicCamera;
+      const actors=surface.children.filter(object=>object.children.some(child=>child instanceof THREE.Sprite));
+      const stars=surface.children.filter(object=>object.userData.toy==='stars');expect(stars).toHaveLength(5);
+      const homeBox=new THREE.Box3().setFromObject(graph.getObjectByName('clearing-cottage')!),clothBox=new THREE.Box3().setFromObject(graph.getObjectByName('picnic-cloth')!);let houseBottom=-Infinity;for(const x of [homeBox.min.x,homeBox.max.x])for(const y of [homeBox.min.y,homeBox.max.y])for(const z of [homeBox.min.z,homeBox.max.z])houseBottom=Math.max(houseBottom,(1-new THREE.Vector3(x,y,z).project(camera).y)*height/2);
+      for(const star of stars){const box=new THREE.Box3().setFromObject(star);expect(box.max.x).toBeLessThan(clothBox.min.x-0.2);for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])expect((1-new THREE.Vector3(x,y,z).project(camera).y)*height/2).toBeGreaterThan(houseBottom+2);}
+      for(const star of stars){const box=new THREE.Box3().setFromObject(star);for(const actor of actors){const sprite=actor.children.find(child=>child instanceof THREE.Sprite)!;expect(box.max.x).toBeLessThan(actor.position.x-sprite.scale.x/2-0.5);}}
+      for(const object of [letter,...stars]){const box=new THREE.Box3().setFromObject(object);for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const projected=new THREE.Vector3(x,y,z).project(camera);expect(Math.abs(projected.x)).toBeLessThan(0.95);expect((1-projected.y)*height/2).toBeLessThan(height*0.7);}}
+      world.dispose();
+    }
+  });
+
+  it('starts the birthday music cue at the first visible cake and does not repeat it',async()=>{
+    const cues:WorldCue[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,()=>{},cue=>cues.push(cue));world.update({...activeState('dig'),paused:false});const renderer=runtime.renderers[0];let clock=performance.now();let visible=false;
+    for(let i=0;i<140;i++){clock+=50;renderer.frame?.(clock);const graph=renderer.scene as THREE.Scene;if(graph.getObjectByName('birthday-cake')!.visible&&!visible){expect(cues.at(-1)?.music).toBe('birthday');visible=true;}}
+    expect(visible).toBe(true);expect(cues.filter(cue=>cue.music==='birthday')).toHaveLength(1);world.dispose();
+  });
+
+  it('offers a 44px leaf target that follows placement without activating unrelated ground',async()=>{
+    const actions:GameAction[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,action=>actions.push(action));const renderer=runtime.renderers[0];let clock=1000;vi.spyOn(performance,'now').mockImplementation(()=>clock);
+    vi.spyOn(THREE.Raycaster.prototype,'intersectObjects').mockReturnValue([]);
+    const tap=(x:number,y:number):Event=>{clock+=300;let last:Event|null=null;for(const type of ['pointerdown','pointerup']){const event=new Event(type,{cancelable:true});Object.assign(event,{clientX:x,clientY:y,pointerId:1,isPrimary:true,button:0});renderer.domElement.dispatchEvent(event);last=event;}return last!;};
+    const ready:GameState={...createInitialState(),scene:'waterfall',phase:'ready'};
+    for(const [leafState,actionType] of [['shore','leafSelect'],['selected','leafPlace'],['placed','leafCross']] as const){
+      world.update({...ready,leaf:leafState});renderer.frame?.(clock+50);const graph=renderer.scene as THREE.Scene;graph.updateMatrixWorld(true);const camera=graph.children.find(object=>object instanceof THREE.OrthographicCamera) as THREE.OrthographicCamera,leaf=graph.getObjectByName('river-leaf')!,bounds=new THREE.Box3().setFromObject(leaf),xs:number[]=[],ys:number[]=[];
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const point=new THREE.Vector3(x,y,z).project(camera);xs.push((point.x+1)*844/2);ys.push((1-point.y)*390/2);}
+      const centerX=(Math.min(...xs)+Math.max(...xs))/2,centerY=(Math.min(...ys)+Math.max(...ys))/2;
+      if(leafState==='shore')expect(Math.max(...ys)-Math.min(...ys)).toBeLessThan(44);
+      expect(tap(centerX,centerY-21).defaultPrevented).toBe(true);expect(actions.at(-1)?.type).toBe(actionType);
+      expect(tap(centerX,centerY+21).defaultPrevented).toBe(true);expect(actions.at(-1)?.type).toBe(actionType);
+      const count=actions.length;expect(tap(Math.max(...xs)+30,centerY).defaultPrevented).toBe(false);expect(actions).toHaveLength(count);
+      world.update({...ready,leaf:leafState,phase:'dialogue'});expect(tap(centerX,centerY).defaultPrevented).toBe(false);expect(actions).toHaveLength(count);
+    }
+    world.dispose();
+  });
+
+  it('pads the visible paper-star cluster and wish leaf without making distant ground interactive',async()=>{
+    for(const [toy,offset] of [['stars',-21],['stars',21],['leaf',-21],['leaf',21]] as const){
+      const reactions:WorldReaction[]=[];const world=await createWorld(new Container() as unknown as HTMLElement,()=>{},()=>{},reaction=>reactions.push(reaction));const renderer=runtime.renderers.at(-1)!;world.update({...createInitialState(),scene:'freeplay',phase:'freeplay',cakeRevealed:true,picnicPrepared:true});renderer.frame?.(performance.now()+50);const graph=renderer.scene as THREE.Scene;graph.updateMatrixWorld(true);
+      vi.spyOn(THREE.Raycaster.prototype,'intersectObjects').mockReturnValue([]);let clock=1000;vi.spyOn(performance,'now').mockImplementation(()=>clock);
+      const camera=graph.children.find(object=>object instanceof THREE.OrthographicCamera) as THREE.OrthographicCamera,bounds=new THREE.Box3();graph.traverse(object=>{if(object.userData.toy===toy)bounds.expandByObject(object);});const xs:number[]=[],ys:number[]=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const point=new THREE.Vector3(x,y,z).project(camera);xs.push((point.x+1)*844/2);ys.push((1-point.y)*390/2);}
+      const tap=(x:number,y:number):Event=>{clock+=300;let last:Event|null=null;for(const type of ['pointerdown','pointerup']){const event=new Event(type,{cancelable:true});Object.assign(event,{clientX:x,clientY:y,pointerId:1,isPrimary:true,button:0});renderer.domElement.dispatchEvent(event);last=event;}return last!;};
+      expect(tap(820,100).defaultPrevented).toBe(false);expect(reactions).toEqual([]);
+      const centerX=(Math.min(...xs)+Math.max(...xs))/2,centerY=(Math.min(...ys)+Math.max(...ys))/2;expect(tap(centerX,centerY+offset).defaultPrevented).toBe(true);expect(reactions.map(reaction=>reaction.toy)).toEqual([toy]);world.dispose();vi.restoreAllMocks();vi.spyOn(THREE.ImageLoader.prototype,'loadAsync').mockResolvedValue({width:247,height:432} as HTMLImageElement);
+    }
+  });
+
+  it('spreads a full paper burst above the trio without covering faces or dialogue',async()=>{
+    for(const [width,height] of [[844,390],[667,375]]){
+      const container=new Container();container.clientWidth=width;container.clientHeight=height;const world=await createWorld(container as unknown as HTMLElement,()=>{});const renderer=runtime.renderers.at(-1)!;world.update({...activeState('celebrate'),paused:false,picnicPrepared:true});let clock=performance.now(),peak=0,spread=0;
+      for(let frame=0;frame<100;frame++){
+        clock+=50;renderer.frame?.(clock);const graph=renderer.scene as THREE.Scene;graph.updateMatrixWorld(true);const confetti=graph.getObjectByName('birthday-confetti')!;if(!confetti.visible)continue;
+        const camera=graph.children.find(object=>object instanceof THREE.OrthographicCamera) as THREE.OrthographicCamera,surface=graph.children.find(object=>object instanceof THREE.Group)!,actors=surface.children.filter(object=>object.children.some(child=>child instanceof THREE.Sprite));
+        const project=(points:THREE.Vector3[]):{left:number;right:number;top:number;bottom:number}=>{const projected=points.map(point=>point.project(camera));return {left:Math.min(...projected.map(point=>(point.x+1)*width/2)),right:Math.max(...projected.map(point=>(point.x+1)*width/2)),top:Math.min(...projected.map(point=>(1-point.y)*height/2)),bottom:Math.max(...projected.map(point=>(1-point.y)*height/2))};};
+        const faces=actors.map(actor=>{const sprite=actor.children.find(child=>child instanceof THREE.Sprite)!;return project([new THREE.Vector3(actor.position.x-sprite.scale.x/2,actor.position.y+sprite.scale.y*0.38,actor.position.z),new THREE.Vector3(actor.position.x+sprite.scale.x/2,actor.position.y+sprite.scale.y,actor.position.z)]);});
+        const pieces=confetti.children.filter(bit=>bit.visible&&((bit as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity>0.1);peak=Math.max(peak,pieces.length);const horizontal:number[]=[];
+        for(const piece of pieces){const box=new THREE.Box3().setFromObject(piece),points:THREE.Vector3[]=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z));const bounds=project(points);horizontal.push(bounds.left,bounds.right);expect(bounds.bottom).toBeLessThan(height*0.7);expect(bounds.top).toBeGreaterThan(0);for(const face of faces)expect(bounds.right<face.left||bounds.left>face.right||bounds.bottom<face.top||bounds.top>face.bottom,JSON.stringify({frame,piece:piece.position.toArray(),bounds,face})).toBe(true);}
+        if(horizontal.length)spread=Math.max(spread,Math.max(...horizontal)-Math.min(...horizontal));
+      }
+      expect(peak).toBeGreaterThanOrEqual(40);expect(spread).toBeGreaterThan(width*0.4);world.dispose();
+    }
   });
 
 });

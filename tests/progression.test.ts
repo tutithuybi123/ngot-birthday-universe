@@ -13,6 +13,9 @@ function reach(scene: SceneId): GameState {
     else if (state.phase === 'dialogue') state = reduceGame(state, { type: 'skipDialogue' });
     else if (state.scene === 'waterfall' && state.leaf === 'shore') state = reduceGame(state, { type: 'leafSelect' });
     else if (state.scene === 'waterfall' && state.leaf === 'selected') state = reduceGame(state, { type: 'leafPlace' });
+    else if (state.scene === 'waterfall' && state.leaf === 'placed') state = reduceGame(state, { type: 'leafCross' });
+    else if (state.scene === 'cottage' || state.scene === 'dig' && !state.cakeRevealed) state = reduceGame(state, { type: 'digStart' });
+    else if (state.scene === 'dig' || state.scene === 'picnic' && !state.picnicPrepared) state = reduceGame(state, { type: 'picnicStart' });
     else state = reduceGame(state, { type: 'primary' });
   }
   return state.animation?.kind === 'dig' ? state : finish(state);
@@ -21,7 +24,7 @@ function reach(scene: SceneId): GameState {
 describe('public story actions', () => {
   it('one cottage confirmation starts excavation in the same clearing without travel', () => {
     const cottage = reduceGame(reach('cottage'), { type: 'skipDialogue' });
-    const approach = reduceGame(cottage, { type: 'primary' });
+    const approach = reduceGame(cottage, { type: 'digStart' });
     expect(approach.scene).toBe('dig');
     expect(approach.animation?.kind).toBe('dig');
     expect(approach.cakeRevealed).toBe(false);
@@ -29,9 +32,9 @@ describe('public story actions', () => {
   });
   it('leaves the forest via meadow and waits for a deliberate walk to the cottage', () => {
     let state = reduceGame(reach('waterfall'), { type: 'skipDialogue' });
-    state = reduceGame(state, { type: 'primary' });
-    state = finish(reduceGame(state, { type: 'primary' }));
-    state = finish(reduceGame(state, { type: 'primary' }));
+    state = reduceGame(state, { type: 'leafSelect' });
+    state = finish(reduceGame(state, { type: 'leafPlace' }));
+    state = finish(reduceGame(state, { type: 'leafCross' }));
     expect(state.scene).toBe('meadow');
     expect(state.animation?.kind).toBe('travel');
     state = finish(state);
@@ -43,7 +46,7 @@ describe('public story actions', () => {
   it('prepares picnic in place before opening wishes or accepting the candle action', () => {
     let state = finish(reach('dig'));
     state = reduceGame(state, { type: 'skipDialogue' });
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'picnicStart' });
     expect(state.scene).toBe('picnic');
     expect(state.animation?.kind).toBe('preparePicnic');
     expect(state.picnicPrepared).toBe(false);
@@ -75,7 +78,7 @@ describe('public story actions', () => {
   it('requires selecting and placing the bridge before crossing', () => {
     let state = reduceGame(reach('waterfall'), { type: 'skipDialogue' });
     expect(reduceGame(state, { type: 'animationDone', token: 999 })).toBe(state);
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'leafSelect' });
     expect(state.leaf).toBe('selected');
     expect(state.animation).toBeNull();
     state = reduceGame(state, { type: 'leafPlace' });
@@ -90,15 +93,16 @@ describe('public story actions', () => {
     expect(state.leaf).toBe('placed');
     expect(state.phase).toBe('ready');
     expect(reduceGame(state, { type: 'animationDone', token: placementToken })).toBe(state);
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'leafCross' });
     expect(state.animation?.kind).toBe('cross');
     expect(reduceGame(state, { type: 'animationDone', token: placementToken })).toBe(state);
     expect(finish(state).leaf).toBe('crossed');
   });
-  it('the DOM primary placement also waits for animation completion', () => {
+  it('placement only accepts an explicit leaf action and waits for animation completion', () => {
     let state = reduceGame(reach('waterfall'), { type: 'skipDialogue' });
-    state = reduceGame(state, { type: 'primary' });
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'leafSelect' });
+    expect(reduceGame(state, { type: 'primary' })).toBe(state);
+    state = reduceGame(state, { type: 'leafPlace' });
     expect(state.leaf).toBe('selected');
     expect(state.animation?.kind).toBe('placeLeaf');
     expect(finish(state).leaf).toBe('placed');
@@ -116,7 +120,7 @@ describe('public story actions', () => {
   });
   it('dig skip lands at cake reveal and preserves all reveal dialogue', () => {
     let state = reach('dig');
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'digStart' });
     expect(state.animation?.kind).toBe('dig');
     state = reduceGame(state, { type: 'skipAnimation' });
     expect(state.scene).toBe('dig');
@@ -138,7 +142,7 @@ describe('public story actions', () => {
   it('reaches freeplay without leaving the clearing after an explicit candle celebration', () => {
     let state = reach('picnic');
     state = reduceGame(state, { type: 'skipDialogue' });
-    state = reduceGame(state, { type: 'primary' });
+    state = reduceGame(state, { type: 'candleBlow' });
     expect(state.animation?.kind).toBe('celebrate');
     state = finish(state);
     expect(state.candleBlown).toBe(true);

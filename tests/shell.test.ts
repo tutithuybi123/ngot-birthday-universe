@@ -3,12 +3,12 @@ import type { GameAction, ToyId, WorldCue, WorldReaction } from '../src/contract
 import { createInitialState } from '../src/story/progression';
 import { encodeCheckpoint } from '../src/story/checkpoint';
 
-const runtime = vi.hoisted(() => ({ callbacks: [] as { emit: (action: GameAction) => void; present: (cue: WorldCue) => void; react: (reaction: WorldReaction) => void }[], speech: vi.fn(), cancel: vi.fn(), pause: vi.fn(), update: vi.fn(), enabled: vi.fn() }));
+const runtime = vi.hoisted(() => ({ callbacks: [] as { emit: (action: GameAction) => void; present: (cue: WorldCue) => void; react: (reaction: WorldReaction) => void }[], speech: vi.fn(), cancel: vi.fn(), pause: vi.fn(), update: vi.fn(), enabled: vi.fn(), startMusic: vi.fn(), stopMusic: vi.fn(), resume: vi.fn() }));
 vi.mock('../src/world/index', () => ({ createWorld: vi.fn(async (_container, emit, present, react) => {
   runtime.callbacks.push({ emit, present, react });
   return { update: runtime.update, resize: vi.fn(), dispose: vi.fn(), playToy: (toy: ToyId) => react({ toy, text: `Món đồ ${toy} đã thay đổi.`, speaker: 'hachiware' }) };
 }) }));
-vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: runtime.enabled, unlock: vi.fn(), dispose: vi.fn() }) }));
+vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: runtime.enabled, startMusic: runtime.startMusic, stopMusic: runtime.stopMusic, resume: runtime.resume, unlock: vi.fn(), dispose: vi.fn() }) }));
 import { mountApp } from '../src/app';
 
 class Element extends EventTarget {
@@ -17,6 +17,7 @@ class Element extends EventTarget {
   replaceChildren(): void {}
   showModal(): void { this.open = true; }
   close(): void { this.open = false; }
+  closest(): Element | null { return this.tagName === 'BUTTON' ? this : null; }
   click(): void { if (!this.disabled) this.dispatchEvent(new Event('click')); }
 }
 
@@ -32,6 +33,13 @@ class Root extends Element {
 
 let cleanup: (() => void) | undefined;
 const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
+function pointer(root: Root, x = 100, y = 100, consumed = false, endX = x) {
+  for (const type of ['pointerdown', 'pointerup']) {
+    const event = Object.assign(new Event(type, { cancelable: true }), { pointerId: 1, clientX: type === 'pointerup' ? endX : x, clientY: y });
+    if (consumed && type === 'pointerup') event.preventDefault();
+    root.dispatchEvent(event);
+  }
+}
 
 beforeEach(() => {
   runtime.callbacks.length = 0;
@@ -61,6 +69,10 @@ describe('shell world reaction integration', () => {
     const resume = root.innerHTML.match(/<section class="resume-screen"[^>]*>([\s\S]*?)<\/section>/)![1];
     expect([...menu.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(match => match[1])).toEqual(['Tiếp tục', 'Quay lại từ hành tinh']);
     expect([...resume.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(match => match[1])).toEqual(['Tiếp tục']);
+    expect(root.innerHTML).not.toContain('Một lần chạm, một câu chuyện nhỏ');
+    expect(root.innerHTML).not.toContain('class="hint"');
+    expect(root.innerHTML).not.toContain('Đọc lời chúc');
+    expect(root.innerHTML).not.toContain('class="action-row"');
   });
   it('shows the same world feedback from a toy button or a canvas callback and does not repeat speech on resume', async () => {
     const root = new Root();
@@ -90,5 +102,41 @@ describe('shell world reaction integration', () => {
     stale.react({ toy: 'stars', text: 'Phản hồi cũ.' });
     stale.present({ token: 999, scene: 'orbit', text: 'Cảnh cũ.' });
     expect(root.querySelector('.line').textContent).toBe('Hộp có lời cảm ơn.');
+  });
+  it('advances dialogue from background taps but ignores drags, consumed hits and controls', async () => {
+    const state = { ...createInitialState(), scene: 'forest' as const, phase: 'dialogue' as const };
+    vi.stubGlobal('localStorage', { getItem: () => encodeCheckpoint(state), setItem: vi.fn() });
+    const root = new Root();
+    cleanup = mountApp(root as unknown as HTMLElement);
+    await settle();
+    pointer(root, 100, 100, true);
+    pointer(root, 100, 100, false, 140);
+    root.tagName = 'BUTTON';
+    pointer(root);
+    root.tagName = 'DIV';
+    expect(runtime.update).toHaveBeenLastCalledWith(expect.objectContaining({ dialogueIndex: 0 }));
+    pointer(root);
+    expect(runtime.update).toHaveBeenLastCalledWith(expect.objectContaining({ dialogueIndex: 1 }));
+  });
+  it('requires the tin opening animation before a live letter target opens the dialog', async () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const root = new Root();
+    cleanup = mountApp(root as unknown as HTMLElement);
+    await settle();
+    runtime.callbacks[0].emit({ type: 'letterRead' });
+    expect(root.querySelector('.letter-dialog').open).toBe(false);
+    runtime.callbacks[0].emit({ type: 'tinOpen' });
+    const opening = runtime.update.mock.calls.at(-1)![0];
+    now += 400;
+    runtime.callbacks[0].emit({ type: 'letterRead' });
+    expect(root.querySelector('.letter-dialog').open).toBe(false);
+    runtime.callbacks[0].emit({ type: 'animationDone', token: opening.animation.token });
+    now += 400;
+    expect(root.querySelector('.line').textContent).toContain('Có một bức thư');
+    runtime.callbacks[0].emit({ type: 'letterRead' });
+    expect(root.querySelector('.letter-dialog').open).toBe(true);
+    expect(runtime.update).toHaveBeenLastCalledWith(expect.objectContaining({ letter: 'read', paused: true }));
+    vi.restoreAllMocks();
   });
 });

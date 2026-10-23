@@ -1,10 +1,41 @@
 # Kiểm chứng và giới hạn
 
-Cập nhật 23/10/2026 cho revision chín cảnh có đồng cỏ. Receipt 27 test và live drive tám cảnh bên dưới là bằng chứng lịch sử trước revision này; không chứng minh tuyến mới. Evidence hiện tại nằm ở phần ngay dưới.
+Cập nhật 23/10/2026 cho revision tương tác bằng đồ vật (tactile-story). Tuyến vẫn là `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`, nhưng các nút tiến truyện và đường mở thư cũ đã được thay. Các receipt và live drive trước tactile-story bên dưới chỉ là bằng chứng lịch sử.
 
-## Revision sông và đồng cỏ — phạm vi hiện tại
+## Tactile-story — build hiện tại
 
-Tuyến hiện tại: `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`. Canonical pipeline đã chạy ngày 23/10/2026: comment-lint, worktree-lint, TypeScript, Vitest 54/54 test trong 6 file, production build đều exit 0. Receipt tại `.git/harness-ci/result.json`; JS `index-Q98f-0HX.js` khoảng 629 kB, còn cảnh báo chunk >500 kB.
+Build kiểm tra: `index-DZ6JhQKc.js`, 637.94 kB (gzip 166.28 kB), CSS `index-DqlwUTsJ.css`. Vite còn cảnh báo chunk lớn hơn 500 kB; đây chưa phải phép đo tốc độ tải hoặc FPS trên iPhone. Canonical pipeline `run.py` đã exit 0 ở cả comment-lint, worktree-lint, TypeScript, Vitest và build; log hiện tại ghi 78/78 test trong 8 file. Receipt/log tại `.git/harness-ci/`; phải đối chiếu input hashes và revision sau mỗi lần sửa, không dùng một receipt cũ để chứng minh revision mới.
+
+Coverage mới kiểm tra generic advance không thể vượt nhiệm vụ lá/đào/khăn/nến; thứ tự đào trước picnic; token mở hộp trước letterRead; phục hồi mở hộp bị ngắt; migration save v2 thiếu trường letter; dữ liệu thư sai hoặc lộ trước freeplay; pointer drag/defaultPrevented/control không tiến thoại. Audio có test nhạc chưa phát trước reveal, voice cancel không tắt/khởi động lại nhạc, giữ offset qua pause, decode chậm và musicUrl null không fetch. Shell/audio dùng mock; world recovery dùng renderer/asset giả lập. Chúng không chứng minh raycast, hình ảnh hoặc âm thanh trên máy thật.
+
+### Quan sát runtime đã ghi
+
+Nguồn chi tiết: `.codex/workflow/runs/tactile-story/runtime.md` và `artifacts/local/browser/tactile-story/`. Lượt đầu dùng `index-D4f5jatD.js`; những kết quả này không tự bao phủ các sửa sao/lá cuối:
+
+- Touch emulation 844×390: chạm nền vào rừng, mỗi lần chạm tiến một dòng; không còn nút Next xanh, hint thường trực hay toolbar đồ chơi.
+- Departure/arrival forest→trail có 83 frame `walk-*.jpg`; đã thấy back view giữ bề ngang và bước đi lệch nhịp. Nhân vật vẫn dùng ảnh still được transform, chưa có drawn walk sheets.
+- Ở thác, chạm nền khi lá ở bờ hoặc đã đặt không tiến nhiệm vụ; chạm lá chọn/đặt, chạm cầu lá đã vững mới qua. Menu giữa crossing chỉ có Tiếp tục và Quay lại từ hành tinh.
+- TOUCH-01 được phát hiện vì lá nhìn thấy chỉ cao khoảng 18 px tại 844×390; bản cuối thêm vùng chạm rộng vừa quanh vật thể, cần phân biệt với chạm nền.
+
+Manager đã xác nhận trên build cuối `index-DZ6JhQKc.js`: đủ năm sao ở 667×375; chạm sao tại (160,233) kích hoạt, sao bay thành bánh phía trên mặt nhân vật. Tại 844×390, chạm vùng lá đồ chơi ở (132,213), cao hơn lá khoảng 11 px, kích hoạt; chạm đất (92,225) không kích hoạt. Menu còn đúng hai mục và replay từ hành tinh hoạt động. Đây là kiểm tra có tọa độ ở các viewport đã nêu, không suy ra mọi kích thước hoặc thao tác.
+
+Manager đã chạy lại toàn tuyến bằng control công khai trên build cuối: từ hành tinh đến rừng/lối mòn, chọn lá bằng chạm sát phía trên lá (552,239), đặt lá rồi chạm cầu để qua suối; đồng cỏ không nhà; đi tiếp mới tới sân. Chạm nền tại bước lá/xẻng/khăn/nến/hộp/thư không vượt nhiệm vụ; chạm vật tương ứng mới chạy. Bánh xuất hiện trước khăn, trải khăn tại cùng sân, chạm bánh mới ăn mừng; 182 frame `final-celebrate-*` ghi nhận pháo giấy và Usagi nhảy. Chạm hộp chỉ hiện thư, chạm phong thư mới mở dialog. PC 1280×720 không tràn ngang; Tab hiện control đọc thư, Enter mở được. Reload ở 667×375 giữ thư và không tự mở dialog; console warn/error rỗng. Viewport/touch override đã được trả về mặc định sau kiểm tra.
+
+Ảnh cuối gồm `final-meadow.png`, `final-leaf-placed.png`, `final-picnic-ready.png`, `final-freeplay-844.png`, `final-letter-discovered.png`, `final-letter-open.png`, `final-keyboard-pc.png`, `final-restored-667.png`. Các ảnh/frame không có tiền tố final thuộc những build đầu của lượt tactile-story; không thay thế kiểm chứng toàn bộ matrix bên dưới.
+
+### Giới hạn hiện tại
+
+- `birthdayContent.musicUrl` đang `null`: người dùng đang chọn nhạc. Có lifecycle chờ cue lộ bánh, preload sau gesture, pause/resume và loop; chưa có bài nhạc thực để nghe hoặc xác nhận thời điểm tải/phát trong trình duyệt.
+- iPhone Safari/Chrome thật, notch/browser bars/cuộc gọi, FPS và máy iPhone tối thiểu chưa được kiểm tra. Desktop touch emulation không thay thế thiết bị thật.
+- Sprite front/back vẫn là still art; choreography sửa không đồng nghĩa đã có walk sheets hoặc người dùng đã duyệt motion.
+- WebGL context recovery thật, toàn bộ bàn phím, mọi trạng thái lỗi và các hàng Drive chưa có ghi nhận riêng chưa được xác nhận.
+- Netlify deployment chưa được xác nhận; bản ZIP để người dùng tự tải lên. Cảnh báo chunk build còn tồn tại.
+
+## Bằng chứng lịch sử trước tactile-story
+
+### Revision sông và đồng cỏ — lịch sử
+
+Tuyến của lượt lịch sử này: `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`. Canonical pipeline đã chạy ngày 23/10/2026: comment-lint, worktree-lint, TypeScript, Vitest 54/54 test trong 6 file, production build đều exit 0. Receipt tại `.git/harness-ci/result.json`; JS `index-Q98f-0HX.js` khoảng 629 kB, còn cảnh báo chunk >500 kB.
 
 Coverage bổ sung gồm route qua meadow, dig/preparePicnic tại chỗ, checkpoint v2 và restart chuẩn bị picnic, callback world cũ, phản ứng đồ chơi qua shell, buffer audio trong context gesture-resume, lựa chọn clip theo thoại và cancel khi mute/pause/decode chậm/resume lỗi. Test shell/audio dùng mock; recovery dùng renderer/asset giả lập, không chứng minh phát âm trên iPhone hay recovery GPU thật.
 
@@ -58,11 +89,13 @@ Trước lượt lấy mẫu lịch sử đó, Manager cũng kiểm tra cùng co
 
 Chưa chạy lại live toàn bộ bàn phím, reduced motion hoặc Bỏ qua ở lượt cuối. Các sprite front/back vẫn là ảnh still được transform, không có walk cycle khớp xương. Duyệt art/motion của người dùng còn mở; iPhone thật, GPU context recovery thật và các tiêu chí chưa nêu trong bảng vẫn chưa được xác nhận.
 
-## Checkpoint đã chấp nhận
+## Checkpoint hiện tại
 
-Điều chỉnh acceptance STATE-03: toàn nhịp dig chưa commit khoảng 5 giây được phép phát lại từ đầu sau reload; chưa có checkpoint từng đoạn đào/phủi/mở. Reveal đã commit giữ bánh và dòng thoại; đặt lá/qua cầu đã commit giữ semantic progress. Pause trong cùng phiên giữ elapsed, khác với reload. Test đi bằng public actions tới dig, encode/decode, primary phát lại bằng token mới, từ chối completion cũ và giữ reveal/dòng thoại đã commit.
+Envelope v2 giữ semantic progress; save v1 bị loại. Save v2 cũ thiếu trường `letter` được chuyển thành `hidden`; giá trị khác hidden/revealed/read hoặc thư đã lộ trước freeplay bị loại.
 
-`leafPlace` và primary tạo token `placeLeaf`, giữ selected trong lúc lá di chuyển. Chỉ completion đúng mới commit placed và cho qua; next/cross/skip và token cũ không thể vượt nhịp đó. Reload giữa placement trở lại selected để đặt lại.
+Nhịp dig chưa commit được phát lại từ đầu sau reload; reveal đã commit giữ bánh và dòng thoại. `leafPlace` giữ selected cho tới completion đúng token; reload khi đang đặt quay về selected để chạm lá đặt lại. Chuẩn bị picnic bị ngắt quay về trạng thái khăn chưa trải, phải chạm khăn lại trước nến. `openTin` bị ngắt trở về freeplay với thư còn ẩn để mở hộp lại; thư đã revealed/read giữ qua reload. Không tự mở dialog thư khi restore; chỉ hành động letterRead hợp lệ mới mở.
+
+Pause trong cùng phiên giữ elapsed, khác với reload. Generic primary không còn thay cho leaf/dig/picnic/candle/tin/letter actions; các mô tả primary/skip của receipt lịch sử không phải procedure hiện tại.
 
 ## Snapshot lịch sử
 
@@ -92,38 +125,39 @@ Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật
 
 ## Doctor
 
-- Ghi viewport, coarse/fine pointer, DPR, trình duyệt và thiết bị thật. Kiểm tra console và Network có sprite/font tải thành công.
-- Canvas ở `#world canvas`; shell loading `.loading-screen`, lỗi `.fallback-screen`, dọc `.portrait-screen`, pause `.resume-screen`.
-- Kiểm tra WebGL tạo được renderer. Chặn asset hoặc WebGL để thử đường lỗi; phải còn Đọc lời chúc và Thử mở lại, không spinner vô hạn.
-- Kiểm tra settings mặc định âm OFF; clip/fallback chỉ sau gesture. Kiểm tra năm request `/assets/audio/` tải/decode được, chọn giọng theo nhân vật/nội dung, mute/pause chặn phát muộn; xem [nguồn âm](AUDIO-SOURCES.md). Không có microphone, nhạc nền ngoài hoặc đăng nhập.
-- `localStorage` có key `ngot-birthday-v1` với envelope version 2; bản v1 reset về orbit. Storage không khả dụng hoặc dữ liệu hỏng phải không crash.
+- Ghi revision, bundle, viewport, coarse/fine pointer, DPR, trình duyệt và thiết bị thật. Kiểm tra console/Network cho sprite, font và audio.
+- Canvas ở `#world canvas`; shell loading `.loading-screen`, lỗi `.fallback-screen`, dọc `.portrait-screen`, pause `.resume-screen`. Loading/portrait/fallback không có đường đọc thư tắt.
+- WebGL/asset lỗi phải đưa tới fallback với Thử mở lại; chưa đánh pass lỗi thật nếu mới chỉ test mock.
+- Mặc định âm thanh ON và full motion, kể cả save cũ. Trình duyệt vẫn cần gesture để mở audio context. Menu chỉ Tiếp tục và Quay lại từ hành tinh; không còn checkbox âm/chuyển động hay Xem nhanh.
+- Năm clip local trong `/assets/audio/` dành cho Usagi/Hachiware; Chiikawa dùng tổng hợp. Xem [nguồn âm](AUDIO-SOURCES.md). Không có microphone hoặc đăng nhập. Nhạc sinh nhật đang null/chờ file, không có nhạc thay thế tự chế.
+- Kiểm tra key `ngot-birthday-v1` với envelope v2; dữ liệu hỏng hoặc storage không khả dụng không được crash.
 
 ## Drive
 
-Bảng dưới là procedure đầy đủ theo implementation. Phần đã chạy có kết quả riêng ở mục Live drive của Manager; những mục còn lại là acceptance cần thử, không đánh dấu pass theo việc có selector.
+Đây là procedure của implementation hiện tại. Chỉ các bước được ghi riêng trong runtime mới có kết quả; các hàng còn lại là tiêu chí cần thử.
 
 | Journey | Entry/control | Kết quả cần quan sát |
 | --- | --- | --- |
-| Orbit | `#world canvas` hoặc `.story-area .primary` / Ghé thăm | Cầu có che khuất phía sau, đất/mây lệch tốc độ; không thấy nhà/thác/bánh/tuyến nhiệm vụ khi quay; cùng vào rừng |
-| Rừng và lối mòn | `.story-area .primary`, Enter/Space khi focus ngoài control | Hiện nguyên từng câu, gọi Ngọt; tap đúp không nuốt nhiều dòng; controls khóa trong travel |
-| Cầu lá | Chọn lá → Đặt lá → chờ `placeLeaf` → Qua thôi hoặc raycast vật tương ứng | Trong lúc lá bay không được qua; chỉ báo đặt vững sau completion, hai đầu tựa hai đá; nhóm qua hồ nông, không xuống dòng thác |
-| Đồng cỏ | Hoàn tất qua cầu → thoại meadow → Đi tiếp tới nhà | Trời rộng, mây/đồi/đường uốn, chưa thấy nhà; phải xác nhận thêm mới tới cottage |
-| Nhà và đào | Đọc thoại/tờ giấy → Đào cùng nhau | Nhà ở bãi cỏ mở, gò đất trước sân; không kể vật chưa hiện; một xác nhận đào tại chỗ, không travel; hộp kín được phủi trước khi mở bánh |
-| Chuẩn bị picnic | Reveal → Trải khăn picnic | Khăn mở và bánh được đặt ngay cùng sân, vị trí nhà/đạo cụ giữ nhất quán; không wipe lá hoặc cả nhóm rời sân; thoại chúc chỉ sau completion |
-| Thời điểm lời thoại | Đọc trail trước khi rời cảnh, đọc cottage trước đào | Quả sồi được mô tả đang thấy, không kể đã lăn trước animation; câu chữ không khẳng định động tác/vật thể chưa hiện |
-| Skip | `.skip` chỉ hiện khi animation dig | Dừng đúng dig reveal, còn đủ thoại reveal, không tự đến picnic |
-| Sinh nhật | Chuẩn bị xong → đọc lời chúc → Thổi nến → Ở lại chơi | Không xin microphone; sau vỗ tay vẫn chờ xác nhận, vào freeplay tại chỗ; không tiêu đề sinh nhật góc trái trên |
-| Freeplay | `[data-toy="stars"]`, `leaf`, `tin`, ba tên nhân vật hoặc canvas | Sao thành bánh kỷ niệm, lá nâng lời chúc, hộp có lời cảm ơn; text và hình đồng nhất, nút/canvas cùng phản ứng, lặp được; lá cầu độc lập |
-| Âm thanh | Bật âm sau gesture, đi thoại và toy; pause/mute trong lúc clip tải | Usagi/Hachiware dùng clip theo thoại, lời chúc Hachiware không phát nani; Chiikawa tổng hợp; không phát chồng hoặc phát muộn sau pause/mute; thử resume/decode lỗi |
-| Menu và bàn phím | `.menu-button`, Esc, Tab, `.continue`, `.quick` | Focus rõ; Xem nhanh chỉ bỏ thoại cảnh hiện tại; tiếp tục không phát input tồn đọng |
-| Thư mọi ngả | `.open-letter`, `.portrait-letter`, `.loading-letter`, `.fallback-letter`, `.resume-letter` | `.letter-dialog` đọc/scroll/đóng được, không cần thắng game, không tự nhảy scene |
-| Pause chồng nhau | Menu/thư + ẩn tab; portrait giữa cross/dig | Không lý do nào gỡ pause của lý do khác; quay lại phải Tiếp tục; đúng dòng/beat, không nhân đôi cue |
-| Reload | Refresh giữa thoại, leaf selected/placed, dig/reveal và preparePicnic | Placement chưa commit về selected; đào chưa reveal về dig/ready để chạm Đào cùng nhau phát lại; chuẩn bị picnic chưa commit phải trải khăn lại trước nến; reveal/đặt lá/qua cầu đã commit giữ nguyên; v1 reset an toàn về orbit |
-| Replay | `.replay` và `.orbit` trong menu | Chơi lại từ forest hoặc orbit riêng; callback token cũ không làm tiến trình mới nhảy cảnh |
-| Context lỗi | Mất/khôi phục context hoặc chặn tạo WebGL | Màn phục hồi rõ, đọc thư/retry được; context hồi cần explicit resume |
-| Reduced motion | `.motion` / hệ điều hành trước mở trang | Quả cầu đứng mặc định, chuyển cảnh êm; không bỏ thoại/hành động |
+| Orbit | Chạm nền/canvas; Enter hoặc Space ngoài control | Hành tinh quay, không lộ nhà/thác/bánh; bắt đầu vào rừng |
+| Thoại và travel | Chạm bất kỳ vùng không phải control; Enter/Space | Mỗi chạm hợp lệ tiến một dòng; drag/tap đúp/control không nuốt nhiều dòng; animation khóa input |
+| Thoại dài | Câu dài ở 667×375, 844×390 và PC | Tên có dòng riêng, thoại đủ chỗ, không che tên/mặt/đạo cụ nhiệm vụ |
+| Cầu lá | Chạm chính lá để chọn → chạm lại đặt → chờ completion → chạm cầu lá | Chạm nền không làm nhiệm vụ; hai đầu lá tựa đá; không qua khi đang đặt; trio qua cầu theo thứ tự |
+| Đồng cỏ | Sau crossing → đọc thoại → chạm nền đi tiếp | Đồi và đường uốn lượn, chưa thấy nhà; đi tiếp riêng mới tới cottage, movement giữ hướng và khoảng cách hợp lý |
+| Đào | Sau thoại cottage, chạm xẻng/gò đất | Chạm nền không đào; hộp được đào/phủi/mở tại sân; bánh chỉ lộ đúng nhịp |
+| Nhạc lộ bánh | Khi có file được chọn, chạy từ trước dig qua reveal | Không phát trước khi lộ bánh; bắt đầu theo cue, không restart theo thoại; pause/resume giữ vị trí. Hiện chờ nhạc, chưa kiểm chứng nghe thực |
+| Trải khăn | Sau reveal và thoại, chạm khăn gấp | Không có khăn tương tác trước đào; khăn mở tại chỗ rồi đặt bánh; không wipe lá/travel lại; lời chúc sau completion |
+| Sinh nhật | Sau thoại picnic, chạm nến trên bánh | Không dùng microphone; nến tắt, có động tác chúc mừng/sao/pháo giấy; không che mặt; chạm nền sau đó vào freeplay tại chỗ |
+| Đồ chơi | Chạm sao, lá và ba nhân vật trong canvas | Vùng chạm gắn đồ vật, nền không kích hoạt; text/hình cùng ý nghĩa, sao không bị mặt/khăn che; lặp được |
+| Tìm thư | Freeplay: gợi ý trong hộp → chạm hộp → đợi mở → chạm phong thư | Không có nút đọc thư trực tiếp; mở hộp mới lộ thư; thư đọc/scroll/đóng được, đóng rồi Tiếp tục trở lại đúng scene |
+| Menu/bàn phím | Menu/Esc; Tab tới `.keyboard-action` và `.keyboard-toys` | Menu đúng hai mục; Tab làm hiện control bàn phím có focus; Enter/Space trên action thực hiện tác vụ tương ứng, Enter/Space nền chỉ tiến thoại/đường, không vượt puzzle |
+| Âm thoại | Sau gesture, đi qua thoại/reaction; pause trong khi decode | Clip theo nhân vật/nội dung, không phát nani cho lời chúc; không chồng/phát muộn sau pause, không restart nhạc theo voice cancel |
+| Pause chồng nhau | Menu/thư + ẩn tab; portrait giữa cross/dig/openTin | Không gỡ nhầm pause khác; trở lại cần Tiếp tục, giữ dòng/beat, không nhân đôi cue |
+| Reload | Thoại, leaf selected/placed, dig/reveal, preparePicnic, openTin/letter | Giữ semantic progress đã commit; nhịp chưa commit retry được bằng đúng vật; không mở thư sớm hoặc tự mở dialog |
+| Replay | `.orbit` trong menu | Về hành tinh, reset tiến trình/thư/nhạc; callback/token cũ không làm scene mới nhảy |
+| Context/asset lỗi | Chặn asset hoặc tạo WebGL, mất/khôi phục context | Có fallback/retry; khôi phục cần explicit resume; không còn đọc thư tắt; GPU recovery thật phải có bằng chứng riêng |
+| Motion | Mở từ save cũ và hệ điều hành bật reduced motion | App vẫn mặc định full motion theo yêu cầu; không có setting đổi mode. Nhánh reduced-motion nội bộ có test không thay cho UI hiện tại |
 
-Chạy khung PC thường, desktop 844×390 và 390×844. Muốn kiểm tra portrait gate trong giả lập phải mô phỏng coarse pointer; thay size đơn thuần trên desktop fine-pointer không bật gate. Sau đó thử iPhone Safari và Chrome thật, notch/home indicator/browser bars, xoay máy, cuộc gọi hoặc rời tab. Desktop emulation không thay thế iPhone proof.
+Chạy PC thường và touch emulation 844×390, 667×375, 390×844. Portrait gate cần coarse pointer, đổi size đơn thuần trên fine-pointer không đủ. Sau đó kiểm tra iPhone Safari/Chrome thật, safe area/browser bars, xoay máy, rời tab hoặc cuộc gọi. Không suy pass thiết bị thật từ desktop emulation.
 
 ## Evidence
 
@@ -135,4 +169,4 @@ Dừng đúng process/session preview do phiên kiểm tra tạo khi không còn
 
 ## Helpers
 
-Dùng công cụ browser sẵn có và control công khai, không thêm phím developer nhảy cảnh. Các test Vitest gọi public reducer/checkpoint. Thử lại từ đầu bằng menu Xem lại hành tinh, hoặc xóa riêng key checkpoint trong môi trường test; không clear toàn bộ storage tùy tiện. Controls canonical CI/review do Manager quản lý; xem config/log hiện tại thay vì suy enforcement từ tài liệu. Nếu RTK làm output sai định dạng, `rtk bypass` dùng để lấy output thật theo RTK.md.
+Dùng công cụ browser sẵn có và control công khai, không thêm phím developer nhảy cảnh. Các test Vitest gọi public reducer/checkpoint. Thử lại từ đầu bằng menu Quay lại từ hành tinh, hoặc xóa riêng key checkpoint trong môi trường test; không clear toàn bộ storage tùy tiện. Controls canonical CI/review do Manager quản lý; xem config/log hiện tại thay vì suy enforcement từ tài liệu. Nếu RTK làm output sai định dạng, `rtk bypass` dùng để lấy output thật theo RTK.md.

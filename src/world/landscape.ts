@@ -3,6 +3,7 @@ import type { SceneId } from '../contracts';
 import { card, ellipse, ink, shadow, texture } from './resources';
 import { bridgeSource,riverOutline } from './river';
 import { cake, cottage, leaf, shovel, star, tin } from './props';
+import { meadowTerrain } from './meadow';
 
 export interface Landscape {
   root: THREE.Group;
@@ -86,7 +87,7 @@ export function landscape(): Landscape {
   const features:Record<string,THREE.Object3D>={};
   const crumbs=new THREE.Group();
   for(let i=0;i<9;i++) { const bit=new THREE.Mesh(new THREE.DodecahedronGeometry(0.07+(i%3)*0.018,0),new THREE.MeshBasicMaterial({color:'#b58a5f'})); bit.position.set(Math.sin(i*2)*0.7,0.08,-i*0.65); crumbs.add(bit); }
-  crumbs.userData.action='primary'; features.crumbs=crumbs; root.add(crumbs);
+   features.crumbs=crumbs; root.add(crumbs);
   const acorn=card(texture((c)=>{ ellipse(c,256,280,128,157,'#c49a6c'); ellipse(c,256,162,153,66,'#947652'); c.beginPath(); c.moveTo(256,96); c.quadraticCurveTo(252,44,285,41); c.stroke(); }),0.6,0.7); acorn.position.set(1.8,0.3,-1.4); crumbs.add(acorn);features.acorn=acorn;
   const waterfall=new THREE.Group();
   const cliff=card(texture((c)=> {
@@ -107,36 +108,39 @@ export function landscape(): Landscape {
   const streakMap=texture((c)=> {c.strokeStyle='#f5f8e9'; c.lineWidth=9; c.beginPath(); c.moveTo(230,80); c.quadraticCurveTo(205,280,260,440); c.stroke();});
   for(let i=0;i<7;i++) {const s=card(streakMap,0.4,1.4); s.position.set(3.18+(i%4)*0.42,1.5+(i%3)*1.3,-5.94); water.add(s); }
   waterfall.add(water); features.waterfall=waterfall; root.add(waterfall);
-  const bridge=leaf();bridge.name='river-leaf'; bridge.rotation.x=-Math.PI/2; bridge.rotation.z=-0.07; bridge.position.set(bridgeSource.x,0.1,bridgeSource.z); bridge.userData.action='leafSelect'; waterfall.add(bridge);
-  const landing=rock(); landing.position.set(0,0.36,-3.05); landing.userData.action='leafPlace'; waterfall.add(landing); features.landing=landing;
+  const bridge=leaf();bridge.name='river-leaf'; bridge.rotation.x=-Math.PI/2; bridge.rotation.z=-0.07; bridge.position.set(bridgeSource.x,0.1,bridgeSource.z); bridge.userData.target='leaf'; waterfall.add(bridge);
+  const landing=rock(); landing.position.set(0,0.36,-3.05);  waterfall.add(landing); features.landing=landing;
   const home=cottage(); home.name='clearing-cottage';home.position.set(-4.3,0,-1.4); home.scale.setScalar(1.24); features.home=home; root.add(home);
-  const clue=card(texture((c)=> { c.fillStyle='#fff1cc'; c.beginPath(); c.roundRect(84,62,350,390,14); c.fill(); c.stroke(); c.fillStyle='#dda6a8'; c.fillRect(130,188,250,175); c.strokeRect(130,188,250,175); c.fillStyle='#fff4df'; for(let y=0;y<3;y++) for(let x=0;x<4;x++) if((x+y)%2===0)c.fillRect(130+x*62.5,188+y*58,62.5,58); c.strokeStyle='#92a570'; c.beginPath(); c.moveTo(180,118); c.lineTo(205,154); c.lineTo(337,105); c.stroke(); }),1,1.1); clue.position.set(2,0.65,-0.7); clue.rotation.z=-0.18; clue.userData.action='primary'; features.clue=clue; root.add(clue);
-  const mound=card(texture((c)=> { ellipse(c,256,349,224,105,'#bd9d75'); for(let i=0;i<14;i++) ellipse(c,80+(i*77)%350,306+(i*39)%105,9,6,'#a58a63',false); ellipse(c,224,254,43,27,'#d7a0a0'); ellipse(c,294,254,43,27,'#d7a0a0'); }),3.3,1.3); mound.position.set(0,0.28,-0.5); features.mound=mound; root.add(mound);
-  const spade=shovel(); spade.position.set(1.55,0.7,-0.35); spade.rotation.z=-0.4; features.shovel=spade; root.add(spade);
+  const clue=card(texture((c)=> { c.fillStyle='#fff1cc'; c.beginPath(); c.roundRect(84,62,350,390,14); c.fill(); c.stroke(); c.fillStyle='#dda6a8'; c.fillRect(130,188,250,175); c.strokeRect(130,188,250,175); c.fillStyle='#fff4df'; for(let y=0;y<3;y++) for(let x=0;x<4;x++) if((x+y)%2===0)c.fillRect(130+x*62.5,188+y*58,62.5,58); c.strokeStyle='#92a570'; c.beginPath(); c.moveTo(180,118); c.lineTo(205,154); c.lineTo(337,105); c.stroke(); }),1,1.1); clue.position.set(2,0.65,-0.7); clue.rotation.z=-0.18;  features.clue=clue; root.add(clue);
+  const mound=card(texture((c)=> { ellipse(c,256,349,224,105,'#bd9d75'); for(let i=0;i<14;i++) ellipse(c,80+(i*77)%350,306+(i*39)%105,9,6,'#a58a63',false); ellipse(c,224,254,43,27,'#d7a0a0'); ellipse(c,294,254,43,27,'#d7a0a0'); }),3.3,1.3); mound.position.set(0,0.28,-0.5); mound.userData.target='dig';features.mound=mound; root.add(mound);
+  const spade=shovel(); spade.position.set(1.55,0.7,-0.35); spade.rotation.z=-0.4; spade.userData.target='dig';features.shovel=spade; root.add(spade);
   const brush=card(texture(c=>{c.fillStyle='#c6a076';c.beginPath();c.roundRect(215,40,80,300,22);c.fill();c.stroke();c.fillStyle='#efe0b5';c.beginPath();c.roundRect(135,295,240,155,25);c.fill();c.stroke();c.lineWidth=4;for(let i=0;i<6;i++){c.beginPath();c.moveTo(159+i*37,335);c.lineTo(159+i*37,445);c.stroke();}}),0.38,0.7);features.brush=brush;brush.visible=false;root.add(brush);
-  const gift=tin();gift.root.name='keepsake-tin'; gift.root.position.set(0,0,-0.7); gift.root.userData.toy='tin'; root.add(gift.root);
-  const birthdayCake=cake(); birthdayCake.name='birthday-cake';birthdayCake.position.set(0,0.6,-0.45); root.add(birthdayCake);
+  const gift=tin();gift.root.name='keepsake-tin'; gift.root.position.set(0,0,-0.7); gift.root.userData.target='tin'; root.add(gift.root);
+  const birthdayCake=cake(); birthdayCake.name='birthday-cake';birthdayCake.userData.target='candle';birthdayCake.position.set(0,0.6,-0.45); root.add(birthdayCake);
   const cloth=card(texture((c)=> {c.fillStyle='#e0a7a5'; c.beginPath(); c.roundRect(9,9,494,494,20); c.fill(); c.stroke(); c.fillStyle='#fff0d7'; for(let y=0;y<7;y++)for(let x=0;x<7;x++)if((x+y)%2===0)c.fillRect(15+x*69,15+y*69,69,69);}),7.6,4.8); cloth.name='picnic-cloth';cloth.renderOrder=-10;cloth.rotation.x=-Math.PI/2; cloth.position.set(0,0.035,0); features.cloth=cloth; root.add(cloth);
+  const folded=card(texture(c=>{c.fillStyle='#dfa6a4';c.beginPath();c.roundRect(36,130,440,260,24);c.fill();c.stroke();c.fillStyle='#fff0d7';for(let y=0;y<4;y++)for(let x=0;x<7;x++)if((x+y)%2===0)c.fillRect(42+x*61,136+y*61,61,61);c.strokeStyle='#a66f70';c.beginPath();c.moveTo(45,338);c.lineTo(464,338);c.stroke();}),2.15,1.3);folded.name='folded-picnic-cloth';folded.position.set(-4.7,0.65,0.6);folded.userData.target='cloth';features.folded=folded;root.add(folded);
+  const confetti=new THREE.Group();confetti.name='birthday-confetti';for(let i=0;i<48;i++){const bit=new THREE.Mesh(new THREE.PlaneGeometry(0.16+(i%5)*0.018,0.18+(i%4)*0.014),new THREE.MeshBasicMaterial({color:['#d89eac','#edce7e','#97bbad','#fff4dc'][i%4],side:THREE.DoubleSide,transparent:true,depthWrite:false}));confetti.add(bit);}features.confetti=confetti;root.add(confetti);
+  const sparkles=new THREE.Group();sparkles.name='cake-reveal-sparkles';for(let i=0;i<12;i++){const s=star();s.scale.setScalar(0.25+(i%3)*0.04);sparkles.add(s);}features.sparkles=sparkles;root.add(sparkles);
   const stars=Array.from({length:5},(_,i)=>{const s=star();s.position.set(-4.6+i*0.42,0.45+(i%2)*0.2,-0.9);s.userData.toy='stars';root.add(s);return s;});
   const toyLeaf=leaf();toyLeaf.scale.setScalar(0.28);toyLeaf.position.set(-8.6,0.2,0.4);toyLeaf.rotation.x=-0.7;toyLeaf.userData.toy='leaf';root.add(toyLeaf);
   const constellation=card(texture((c)=>{c.strokeStyle='#fff1bc';c.lineWidth=5;c.beginPath();c.moveTo(58,414);c.lineTo(58,224);c.lineTo(454,224);c.lineTo(454,414);c.closePath();c.moveTo(256,224);c.lineTo(256,56);c.stroke();}),2.4,1.7);constellation.position.set(0,3.05,-0.25);features.constellation=constellation;constellation.visible=false;root.add(constellation);
-  const meadow=new THREE.Group();meadow.name='open-meadow';meadow.position.y=-1.5;root.add(meadow);
-  const hills=card(texture(c=>{c.fillStyle='#9fc68b';c.beginPath();c.moveTo(0,512);c.lineTo(0,290);c.bezierCurveTo(130,90,210,400,330,230);c.bezierCurveTo(400,100,470,200,512,190);c.lineTo(512,512);c.fill();}),38,4.5);hills.position.set(0,0.7,-12);meadow.add(hills);
+  const meadow=new THREE.Group();meadow.name='open-meadow';root.add(meadow);
+  const rolling=meadowTerrain();meadow.add(rolling);features.rolling=rolling;
   for(const x of [-9,8.5]){const tree=card(treeMap,1.2,2.4);tree.position.set(x,1.05,-10);meadow.add(tree);}
   const cloudMap=texture(c=>{for(const [x,y,r] of [[100,290,75],[190,230,100],[290,220,130],[390,290,100]])ellipse(c,x,y,r,r*0.7,'#fff9e8',false);});
   for(let i=0;i<4;i++){const cloud=card(cloudMap,6+i%2*2,3);cloud.position.set(-10+i*7,3.4+(i%2)*0.7,-8-i*0.3);meadow.add(cloud);}
-  const keepsake=card(texture(c=>{c.fillStyle='#fff0cc';c.beginPath();c.roundRect(60,70,390,360,22);c.fill();c.stroke();c.fillStyle='#b77e85';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText('Cảm ơn',256,230);c.fillText('Ngọt ♡',256,310);}),1.5,1.3);keepsake.name='thank-you-keepsake';keepsake.position.set(0,1.7,-0.55);keepsake.renderOrder=6;features.keepsake=keepsake;root.add(keepsake);
+  const keepsake=card(texture(c=>{c.fillStyle='#fff4d9';c.beginPath();c.roundRect(48,100,416,304,18);c.fill();c.stroke();c.beginPath();c.moveTo(52,109);c.lineTo(256,281);c.lineTo(461,109);c.moveTo(52,399);c.lineTo(208,255);c.moveTo(461,399);c.lineTo(305,255);c.stroke();ellipse(c,256,273,41,39,'#dca7aa');c.fillStyle='#fff3d5';c.beginPath();c.moveTo(256,295);c.bezierCurveTo(205,265,243,242,256,261);c.bezierCurveTo(270,242,306,265,256,295);c.fill();}),1.9,1.45);keepsake.name='birthday-letter';keepsake.position.set(6.8,2.05,0.12);keepsake.renderOrder=6;keepsake.userData.target='letter';features.keepsake=keepsake;root.add(keepsake);
   const wish=card(texture(c=>{c.fillStyle='#fff1d4';c.beginPath();c.roundRect(25,100,460,300,25);c.fill();c.stroke();c.fillStyle='#6c8064';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText('Ngọt luôn vui nhé!',256,275);}),2.3,1.2);wish.name='leaf-wish';wish.position.set(-8.6,1.65,0.4);features.wish=wish;root.add(wish);
   return {root,features,bridge,water,gift,cake:birthdayCake,shovel:spade,stars,toyLeaf,setScene(scene) {
     const picnic=scene==='picnic'||scene==='freeplay',plains=['meadow','cottage','dig','picnic','freeplay'].includes(scene);
     forestBackdrop.position.z=scene==='waterfall'?-8:0;forestBackdrop.children.forEach(tree=>{tree.renderOrder=scene==='waterfall'?-2:0;});
-    forest.visible=!plains;meadow.visible=plains;dapple.visible=!plains;path.visible=scene!=='waterfall';waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
+    forest.visible=!plains;meadow.visible=plains;rolling.visible=scene==='meadow';dapple.visible=!plains;path.visible=scene!=='waterfall'&&scene!=='meadow';waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
     clue.visible=scene==='cottage'; mound.visible=scene==='cottage'||scene==='dig'; spade.visible=scene==='cottage'||scene==='dig';
     crumbs.visible=scene==='trail'||scene==='cottage';cloth.visible=picnic;
     gift.root.visible=scene==='dig'||picnic;birthdayCake.visible=picnic;
     stars.forEach(s=>{s.visible=picnic;});toyLeaf.visible=picnic;
     constellation.visible=false;
     ground.material.color.set('#c2d39b');ground.scale.y=plains?0.5:1;ground.position.z=plains?16:-10;
-    keepsake.visible=false;wish.visible=false;
+    keepsake.visible=false;wish.visible=false;folded.visible=false;confetti.visible=false;sparkles.visible=false;
   }};
 }
