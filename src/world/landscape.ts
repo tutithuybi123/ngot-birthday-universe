@@ -59,6 +59,7 @@ export function landscape(): Landscape {
   ground.rotation.x=-Math.PI/2; ground.position.z=-10;
   const path=groundPath();root.add(ground,path);
   const forest=new THREE.Group();forest.name='forest-canopy';root.add(forest);
+  const forestBackdrop=new THREE.Group();forestBackdrop.name='forest-backdrop';forest.add(forestBackdrop);
   const treeMap=treeTexture();
   for(let layer=0;layer<3;layer++) {
     for(let i=0;i<10;i++) {
@@ -67,7 +68,7 @@ export function landscape(): Landscape {
       tree.position.set((i-4.5)*3.9+(layer%2)*1.4,height/2,-7-layer*7);
       tree.material = (tree.material as THREE.MeshBasicMaterial).clone();
       (tree.material as THREE.MeshBasicMaterial).color.set(['#ffffff','#d4dfbe','#b9d0ad'][layer]);
-      forest.add(tree);
+      forestBackdrop.add(tree);
     }
   }
   for(const x of [-11,-8.2,8.6,11]) {
@@ -128,6 +129,7 @@ export function landscape(): Landscape {
   const wish=card(texture(c=>{c.fillStyle='#fff1d4';c.beginPath();c.roundRect(25,100,460,300,25);c.fill();c.stroke();c.fillStyle='#6c8064';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText('Ngọt luôn vui nhé!',256,275);}),2.3,1.2);wish.name='leaf-wish';wish.position.set(-8.6,1.65,0.4);features.wish=wish;root.add(wish);
   return {root,features,bridge,water,gift,cake:birthdayCake,shovel:spade,stars,toyLeaf,setScene(scene) {
     const picnic=scene==='picnic'||scene==='freeplay',plains=['meadow','cottage','dig','picnic','freeplay'].includes(scene);
+    forestBackdrop.position.z=scene==='waterfall'?-8:0;forestBackdrop.children.forEach(tree=>{tree.renderOrder=scene==='waterfall'?-2:0;});
     forest.visible=!plains;meadow.visible=plains;dapple.visible=!plains;path.visible=scene!=='waterfall';waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
     clue.visible=scene==='cottage'; mound.visible=scene==='cottage'||scene==='dig'; spade.visible=scene==='cottage'||scene==='dig';
     crumbs.visible=scene==='trail'||scene==='cottage';cloth.visible=picnic;

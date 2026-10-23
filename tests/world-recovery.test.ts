@@ -189,4 +189,13 @@ describe('world recovery orchestration',()=>{
     world.dispose();
   });
 
+  it('keeps waterfall landing sprites in front of distant forest cards and restores other forest layouts',async()=>{
+    const world=await createWorld(new Container() as unknown as HTMLElement,()=>{});world.update({...createInitialState(),scene:'waterfall',leaf:'crossed'});const renderer=runtime.renderers.at(-1)!;renderer.frame?.(performance.now()+50);const graph=renderer.scene as THREE.Scene;graph.updateMatrixWorld(true);
+    const backdrop=graph.getObjectByName('forest-backdrop')!,forest=graph.getObjectByName('forest-canopy')!,surface=graph.children.find(object=>object instanceof THREE.Group)!;expect(backdrop.children).toHaveLength(30);expect(backdrop.position.z).toBe(-8);
+    const sprites=surface.children.flatMap(object=>object.children.filter(child=>child instanceof THREE.Sprite));for(const tree of backdrop.children){expect(tree.getWorldPosition(new THREE.Vector3()).z).toBeLessThanOrEqual(-15);for(const sprite of sprites)expect(tree.renderOrder).toBeLessThan(sprite.renderOrder);}
+    const foreground=forest.children.filter(object=>object!==backdrop);expect(foreground).toHaveLength(4);foreground.forEach(tree=>expect(tree.position.z).toBe(2));
+    for(const scene of ['forest','trail'] as const){world.update({...createInitialState(),scene});expect(backdrop.position.z).toBe(0);backdrop.children.forEach(tree=>expect(tree.renderOrder).toBe(0));foreground.forEach(tree=>expect(tree.position.z).toBe(2));}
+    world.dispose();
+  });
+
 });
