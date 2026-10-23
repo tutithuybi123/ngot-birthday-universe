@@ -1,8 +1,8 @@
-import type { GameAction, GameState, ToyId, World, WorldCue } from './contracts';
+import type { CharacterId, GameAction, GameState, ToyId, World, WorldCue, WorldReaction } from './contracts';
 import { createWorld } from './world/index';
 import { createGameController, createInitialState, validateWorldCue } from './story/progression';
 import { checkpointKey, decodeCheckpoint, encodeCheckpoint } from './story/checkpoint';
-import { characterNames, sceneNames, scripts } from './story/script';
+import { characterNames, scripts } from './story/script';
 import { birthdayContent } from './content';
 import { watchViewport } from './platform/viewport';
 import { createAudio } from './platform/audio';
@@ -19,9 +19,10 @@ function label(state: Readonly<GameState>) {
     case 'forest': return 'Đi cùng các bạn';
     case 'trail': return 'Theo dấu';
     case 'waterfall': return state.leaf === 'shore' ? 'Chọn lá' : state.leaf === 'selected' ? 'Đặt lá' : 'Qua thôi';
+    case 'meadow': return 'Đi tiếp tới nhà';
     case 'cottage': return 'Đào cùng nhau';
-    case 'dig': return state.cakeRevealed ? 'Tới picnic' : 'Đào cùng nhau';
-    case 'picnic': return state.candleBlown ? 'Ở lại chơi' : 'Thổi nến';
+    case 'dig': return state.cakeRevealed ? 'Trải khăn picnic' : 'Đào cùng nhau';
+    case 'picnic': return !state.picnicPrepared ? 'Trải khăn picnic' : state.candleBlown ? 'Ở lại chơi' : 'Thổi nến';
     case 'freeplay': return 'Đọc lời nhắn';
   }
 }
@@ -31,6 +32,7 @@ const guidance: Record<GameState['scene'], string> = {
   forest: 'Theo ba người bạn, mình cùng tới căn nhà bên kia rừng nhé.',
   trail: 'Theo những vụn nhỏ về phía tiếng nước, cũng là lối tới căn nhà.',
   waterfall: 'Chọn chiếc lá, đặt lên hai hòn đá rồi cùng qua.',
+  meadow: 'Men theo lối nhỏ qua đồng cỏ để tới căn nhà nhé.',
   cottage: 'Đã có xẻng bên gò đất. Ngọt cùng các bạn nhẹ tay đào thử nhé?',
   dig: 'Chiếc xẻng đã sẵn sàng. Cùng gạt đất để xem bên dưới có gì nhé.',
   picnic: 'Dành một chút thời gian cho điều ước của Ngọt nhé.',
@@ -38,9 +40,9 @@ const guidance: Record<GameState['scene'], string> = {
 };
 
 export function mountApp(root: HTMLElement) {
-  root.innerHTML = `<main class="game" aria-label="Chuyến phiêu lưu sinh nhật của Ngọt">
+  root.innerHTML = `<main class="game" aria-label="Chuyến đi của Ngọt">
     <div id="world" class="world" role="img" aria-label="Thế giới phiêu lưu của ba người bạn"></div>
-    <header class="hud"><span class="scene-title"></span><button class="menu-button quiet" aria-label="Mở menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
+    <header class="hud"><button class="menu-button quiet" aria-label="Mở menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
     <section class="story-area" aria-label="Hội thoại"><div class="speech"><span class="speaker"></span><p class="line" aria-live="polite" aria-atomic="true"></p></div><div class="action-row"><span class="hint"></span><button class="skip quiet" hidden>Bỏ qua</button><button class="primary"></button></div></section>
     <div class="toys" aria-label="Đồ chơi" hidden><button data-toy="chiikawa">Chiikawa</button><button data-toy="hachiware">Hachiware</button><button data-toy="usagi">Usagi</button><button data-toy="stars">Sao giấy</button><button data-toy="leaf">Lá nhỏ</button><button data-toy="tin">Hộp bánh</button></div>
     <div class="loading-screen"><span class="loading-orbit" aria-hidden="true"></span><p role="status">Đang mở một thế giới nho nhỏ…</p><button class="loading-letter quiet">Đọc lời chúc</button></div>
@@ -66,6 +68,10 @@ export function mountApp(root: HTMLElement) {
   let blockedUntil = 0;
   let lastAnimation: number | undefined;
   let activeCue: WorldCue | null = null;
+  let activeReaction: WorldReaction | null = null;
+  let reactionSequence = 0;
+  let spokenKey: string | null = null;
+  audio.setEnabled(initial.sound);
 
   get('.letter-dialog h1').textContent = birthdayContent.title;
   for (const paragraph of birthdayContent.paragraphs) {
@@ -103,19 +109,25 @@ export function mountApp(root: HTMLElement) {
     const now = performance.now();
     if (controller.getState().paused || !loaded || now - lastInput < 280 || now < blockedUntil) return;
     lastInput = now;
-    const before = controller.getState();
     controller.dispatch(action);
-    if (controller.getState() !== before) void audio.play(controller.getState().sound);
   }
 
   function paintStory(state: Readonly<GameState>) {
     const cue = activeCue && validateWorldCue(state, activeCue);
-    get('.scene-title').textContent = sceneNames[cue?.scene ?? state.scene];
     const dialogue = state.phase === 'dialogue' ? scripts[state.scene][state.dialogueIndex] : undefined;
-    const animationText = state.animation?.kind === 'enter' ? 'Mây mở lối vào khu rừng…' : state.animation?.kind === 'placeLeaf' ? 'Các bạn đưa chiếc lá tới hai hòn đá. Chờ lá tựa vững nhé.' : state.animation?.kind === 'cross' ? 'Các bạn lần lượt bước lên cầu lá.' : state.animation?.kind === 'dig' ? 'Cả nhóm nhẹ nhàng gạt từng lớp đất.' : state.animation?.kind === 'celebrate' ? 'Một điều ước nhỏ dành riêng cho Ngọt…' : state.animation ? 'Cả nhóm đang đi cùng nhau…' : undefined;
+    const animationText = state.animation?.kind === 'enter' ? 'Mây mở lối vào khu rừng…' : state.animation?.kind === 'placeLeaf' ? 'Các bạn đưa chiếc lá tới hai hòn đá. Chờ lá tựa vững nhé.' : state.animation?.kind === 'cross' ? 'Các bạn lần lượt bước lên cầu lá.' : state.animation?.kind === 'dig' ? 'Cả nhóm nhẹ nhàng gạt từng lớp đất.' : state.animation?.kind === 'preparePicnic' ? 'Ngay bên gốc cây, các bạn trải khăn và đặt bánh xuống.' : state.animation?.kind === 'celebrate' ? 'Một điều ước nhỏ dành riêng cho Ngọt…' : state.animation ? 'Cả nhóm đang đi cùng nhau…' : undefined;
     const leafText = state.scene === 'waterfall' && state.phase === 'ready' ? state.leaf === 'selected' ? 'Ngọt đã chọn chiếc lá. Đặt hai đầu lá lên hai hòn đá nhé.' : state.leaf === 'placed' ? 'Hai đầu lá đã tựa vững trên đá. Mình cùng qua thôi!' : undefined : undefined;
-    get('.speaker').textContent = cue ? cue.speaker ? characterNames[cue.speaker] : '' : dialogue ? characterNames[dialogue.speaker] : state.scene === 'orbit' ? 'Dành cho Ngọt' : state.scene === 'freeplay' ? 'Thật vui vì có Ngọt' : '';
-    get('.line').textContent = cue?.text ?? animationText ?? dialogue?.text ?? leafText ?? (state.scene === 'dig' && state.cakeRevealed ? 'Bánh đã sẵn sàng. Mang ra bãi cỏ và trải khăn picnic thôi!' : state.scene === 'picnic' && state.candleBlown ? 'Điều ước đã được gửi đi. Chúc mừng sinh nhật Ngọt!' : guidance[state.scene]);
+    const reaction = state.scene === 'freeplay' ? activeReaction : null;
+    const speaker: CharacterId | undefined = reaction?.speaker ?? cue?.speaker ?? dialogue?.speaker;
+    const text = reaction?.text ?? cue?.text ?? animationText ?? dialogue?.text ?? leafText ?? (state.scene === 'dig' && state.cakeRevealed ? 'Mình trải khăn ngay đây, đặt bánh xuống rồi cùng mừng sinh nhật nhé.' : state.scene === 'picnic' && !state.picnicPrepared ? 'Khăn và bánh đã ở bên cạnh. Cùng chuẩn bị chỗ ngồi nhé.' : state.scene === 'picnic' && state.candleBlown ? 'Điều ước đã được gửi đi. Chúc mừng sinh nhật Ngọt!' : guidance[state.scene]);
+    get('.speaker').textContent = speaker ? characterNames[speaker] : state.scene === 'freeplay' ? 'Thật vui vì có Ngọt' : '';
+    get('.line').textContent = text;
+    const key = reaction ? `reaction:${reactionSequence}` : cue ? `cue:${cue.token}:${cue.text}` : dialogue ? `dialogue:${state.scene}:${state.dialogueIndex}:${dialogue.text}` : `silent:${state.scene}:${state.phase}:${state.animation?.token ?? ''}`;
+    if (key !== spokenKey) {
+      spokenKey = key;
+      audio.cancel();
+      if (speaker && !state.paused && loaded) void audio.speak(speaker, text);
+    }
   }
 
   function present(cue: WorldCue) {
@@ -126,9 +138,20 @@ export function mountApp(root: HTMLElement) {
     paintStory(state);
   }
 
+  function react(reaction: WorldReaction) {
+    const state = controller.getState();
+    if (!loaded || state.scene !== 'freeplay' || state.paused) return;
+    activeReaction = reaction;
+    reactionSequence += 1;
+    paintStory(state);
+  }
+
   function render(state: Readonly<GameState>) {
     if (lastAnimation !== undefined && !state.animation) blockedUntil = performance.now() + 280;
     if (activeCue && !validateWorldCue(state, activeCue)) activeCue = null;
+    if (state.scene !== 'freeplay') activeReaction = null;
+    audio.setEnabled(state.sound);
+    if (state.paused) audio.pause();
     lastAnimation = state.animation?.token;
     root.dataset.scene = state.scene;
     paintStory(state);
@@ -193,7 +216,7 @@ export function mountApp(root: HTMLElement) {
   get<HTMLInputElement>('.sound').addEventListener('change', event => {
     const enabled = (event.target as HTMLInputElement).checked;
     controller.dispatch({ type: 'setSound', enabled });
-    void audio.play(enabled);
+    if (enabled) void audio.unlock();
   });
   get<HTMLInputElement>('.motion').addEventListener('change', event => controller.dispatch({ type: 'setMotion', reduced: (event.target as HTMLInputElement).checked }));
   for (const [selector, orbit] of [['.replay', false], ['.orbit', true]] as const) get(selector).addEventListener('click', () => {
@@ -203,7 +226,6 @@ export function mountApp(root: HTMLElement) {
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-toy]')) button.addEventListener('click', () => {
     if (controller.getState().paused) return;
     world?.playToy(button.dataset.toy as ToyId);
-    void audio.play(controller.getState().sound);
   });
   function visibility() {
     if (document.hidden) suspend('hidden');
@@ -211,11 +233,16 @@ export function mountApp(root: HTMLElement) {
   }
   document.addEventListener('visibilitychange', visibility);
   function keyboard(event: KeyboardEvent) {
+    if (controller.getState().sound) void audio.unlock();
     if (event.repeat || letter.open || menu.open) return;
     if (event.key === 'Escape') { event.preventDefault(); openMenu(); }
     else if (!['BUTTON', 'INPUT'].includes((event.target as HTMLElement)?.tagName) && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); primary.click(); }
   }
   document.addEventListener('keydown', keyboard);
+  function unlockAudio() {
+    if (controller.getState().sound) void audio.unlock();
+  }
+  root.addEventListener('pointerdown', unlockAudio, { capture: true });
   worldContainer.addEventListener('worldcontextlost', () => {
     loaded = false;
     suspend('context');
@@ -233,6 +260,7 @@ export function mountApp(root: HTMLElement) {
   async function loadWorld() {
     const generation = ++loadGeneration;
     loaded = false;
+    audio.pause();
     world?.dispose();
     world = undefined;
     worldContainer.replaceChildren();
@@ -244,8 +272,12 @@ export function mountApp(root: HTMLElement) {
       get('.fallback-screen').hidden = false;
     }, 12000);
     try {
-      const next = await createWorld(worldContainer, send, cue => {
+      const next = await createWorld(worldContainer, action => {
+        if (generation === loadGeneration) send(action);
+      }, cue => {
         if (generation === loadGeneration) present(cue);
+      }, reaction => {
+        if (generation === loadGeneration) react(reaction);
       });
       if (generation !== loadGeneration) { next.dispose(); return; }
       world = next;
@@ -278,6 +310,7 @@ export function mountApp(root: HTMLElement) {
     stopViewport();
     document.removeEventListener('visibilitychange', visibility);
     document.removeEventListener('keydown', keyboard);
+    root.removeEventListener('pointerdown', unlockAudio, { capture: true });
     world?.dispose();
     audio.dispose();
     root.replaceChildren();

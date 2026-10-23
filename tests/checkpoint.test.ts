@@ -3,7 +3,7 @@ import { decodeCheckpoint, encodeCheckpoint } from '../src/story/checkpoint';
 import { createInitialState, reduceGame } from '../src/story/progression';
 
 it('rejects malformed, unknown and contradictory checkpoints safely', () => {
-  for (const text of ['broken', 'null', '{}', JSON.stringify({ version: 1, state: { ...createInitialState(), scene: 'picnic' } }), JSON.stringify({ version: 1, state: { ...createInitialState(), scene: 'unlisted' } })]) {
+  for (const text of ['broken', 'null', '{}', JSON.stringify({ version: 2, state: { ...createInitialState(), scene: 'picnic' } }), JSON.stringify({ version: 2, state: { ...createInitialState(), scene: 'unlisted' } })]) {
     expect(decodeCheckpoint(text)).toBeNull();
   }
 });
@@ -16,7 +16,29 @@ it('roundtrips stable meaning and preferences', () => {
 it('rejects dialogue states whose interaction has already completed', () => {
   const waterfall = { ...createInitialState(), scene: 'waterfall', phase: 'dialogue', leaf: 'placed' };
   const picnic = { ...createInitialState(), scene: 'picnic', phase: 'dialogue', leaf: 'crossed', cakeRevealed: true, candleBlown: true };
-  for (const state of [waterfall, picnic]) expect(decodeCheckpoint(JSON.stringify({ version: 1, state }))).toBeNull();
+  for (const state of [waterfall, picnic]) expect(decodeCheckpoint(JSON.stringify({ version: 2, state }))).toBeNull();
+});
+
+it('resets legacy version one checkpoints rather than interpreting old scene semantics', () => {
+  expect(decodeCheckpoint(JSON.stringify({ version: 1, state: createInitialState() }))).toBeNull();
+});
+
+it('restarts interrupted picnic preparation before allowing wishes and candles', () => {
+  let state = createInitialState();
+  for (let turn = 0; turn < 100 && state.animation?.kind !== 'preparePicnic'; turn += 1) {
+    if (state.animation) state = reduceGame(state, { type: 'animationDone', token: state.animation.token });
+    else state = reduceGame(state, { type: state.phase === 'dialogue' ? 'skipDialogue' : 'primary' });
+  }
+  expect(state.animation?.kind).toBe('preparePicnic');
+  const restored = decodeCheckpoint(encodeCheckpoint(state))!;
+  expect(restored.scene).toBe('picnic');
+  expect(restored.picnicPrepared).toBe(false);
+  expect(restored.phase).toBe('ready');
+  const restarted = reduceGame(restored, { type: 'primary' });
+  expect(restarted.animation?.kind).toBe('preparePicnic');
+  const prepared = reduceGame(restarted, { type: 'animationDone', token: restarted.animation!.token });
+  expect(decodeCheckpoint(encodeCheckpoint(prepared))!.picnicPrepared).toBe(true);
+  expect(decodeCheckpoint(JSON.stringify({ version: 2, state: { ...restored, candleBlown: true } }))).toBeNull();
 });
 
 it('restores an interrupted descent at its uncommitted starting point', () => {

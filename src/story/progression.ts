@@ -5,7 +5,7 @@ import { scripts } from './script';
 let latestToken = 0;
 
 export function createInitialState(): GameState {
-  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, candleBlown: false, animation: null, paused: false, reducedMotion: false, sound: false };
+  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, picnicPrepared: false, candleBlown: false, animation: null, paused: false, reducedMotion: false, sound: false };
 }
 
 function enterScene(state: GameState, scene: SceneId): GameState {
@@ -25,9 +25,10 @@ function settle(state: GameState): GameState {
   switch (state.animation?.kind) {
     case 'enter': return enterScene(state, 'forest');
     case 'placeLeaf': return { ...state, leaf: 'placed', animation: null, phase: 'ready' };
-    case 'cross': return travel({ ...state, leaf: 'crossed' }, 'cottage');
-    case 'travel': return state.scene === 'dig' && !state.cakeRevealed ? animate(enterScene(state, 'dig'), 'dig') : enterScene(state, state.scene);
+    case 'cross': return travel({ ...state, leaf: 'crossed' }, 'meadow');
+    case 'travel': return enterScene(state, state.scene);
     case 'dig': return { ...state, animation: null, phase: 'dialogue', dialogueIndex: 0, cakeRevealed: true };
+    case 'preparePicnic': return { ...enterScene(state, 'picnic'), picnicPrepared: true };
     case 'celebrate': return { ...state, animation: null, phase: 'ready', candleBlown: true };
     default: return state;
   }
@@ -65,9 +66,10 @@ export function reduceGame(state: GameState, action: GameAction): GameState {
       if (state.leaf === 'selected') return animate(state, 'placeLeaf');
       if (state.leaf === 'placed') return animate(state, 'cross');
       return state;
-    case 'cottage': return travel(state, 'dig');
-    case 'dig': return state.cakeRevealed ? travel(state, 'picnic') : animate(state, 'dig');
-    case 'picnic': return state.candleBlown ? travel(state, 'freeplay') : animate(state, 'celebrate');
+    case 'meadow': return travel(state, 'cottage');
+    case 'cottage': return animate(enterScene(state, 'dig'), 'dig');
+    case 'dig': return state.cakeRevealed ? animate(enterScene(state, 'picnic'), 'preparePicnic') : animate(state, 'dig');
+    case 'picnic': return !state.picnicPrepared ? animate(state, 'preparePicnic') : state.candleBlown ? enterScene(state, 'freeplay') : animate(state, 'celebrate');
     default: return state;
   }
 }

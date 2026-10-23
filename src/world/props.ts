@@ -14,8 +14,8 @@ export function cottage(): THREE.Group {
   const root = new THREE.Group();
   const wall = card(texture((c) => {
     c.fillStyle = '#fff0c5'; c.beginPath(); c.roundRect(80, 180, 350, 295, 20); c.fill(); c.stroke();
-    c.fillStyle = '#cfa97c'; c.beginPath(); c.roundRect(215, 295, 100, 180, [55, 55, 0, 0]); c.fill(); c.stroke();
-    ellipse(c, 285, 390, 5, 5, ink);
+    c.fillStyle = '#cfa97c'; c.beginPath(); c.roundRect(190, 250, 160, 225, [55, 55, 0, 0]); c.fill(); c.stroke();
+    ellipse(c, 317, 375, 5, 5, ink);
     ellipse(c, 145, 300, 37, 41, '#b9d7d5');
     c.beginPath(); c.moveTo(108, 300); c.lineTo(182, 300); c.moveTo(145, 259); c.lineTo(145, 341); c.stroke();
     c.beginPath(); c.moveTo(36, 220); c.bezierCurveTo(32, 20, 460, -8, 478, 220); c.quadraticCurveTo(253, 174, 36, 220); c.fillStyle = '#dca9a6'; c.fill(); c.stroke();

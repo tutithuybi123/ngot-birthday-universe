@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { SceneId } from '../contracts';
 import { card, ellipse, ink, shadow, texture } from './resources';
+import { bridgeSource,riverOutline } from './river';
 import { cake, cottage, leaf, shovel, star, tin } from './props';
 
 export interface Landscape {
@@ -56,7 +57,8 @@ export function landscape(): Landscape {
   const root = new THREE.Group();
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(120,100), new THREE.MeshBasicMaterial({color:'#c2d39b'}));
   ground.rotation.x=-Math.PI/2; ground.position.z=-10;
-  root.add(ground,groundPath());
+  const path=groundPath();root.add(ground,path);
+  const forest=new THREE.Group();forest.name='forest-canopy';root.add(forest);
   const treeMap=treeTexture();
   for(let layer=0;layer<3;layer++) {
     for(let i=0;i<10;i++) {
@@ -65,11 +67,11 @@ export function landscape(): Landscape {
       tree.position.set((i-4.5)*3.9+(layer%2)*1.4,height/2,-7-layer*7);
       tree.material = (tree.material as THREE.MeshBasicMaterial).clone();
       (tree.material as THREE.MeshBasicMaterial).color.set(['#ffffff','#d4dfbe','#b9d0ad'][layer]);
-      root.add(tree);
+      forest.add(tree);
     }
   }
   for(const x of [-11,-8.2,8.6,11]) {
-    const tree=card(treeMap,6.5,13); tree.position.set(x,5.2,2); root.add(tree);
+    const tree=card(treeMap,6.5,13); tree.position.set(x,5.2,2); forest.add(tree);
   }
   const grassMap=grassTexture();
   for(let i=0;i<30;i++) {
@@ -93,43 +95,46 @@ export function landscape(): Landscape {
     c.strokeStyle='#eef7e2'; c.lineWidth=7;
     for(let i=0;i<5;i++) { c.beginPath(); c.moveTo(230+i*23,83); c.bezierCurveTo(213+i*27,220,260+i*10,280,222+i*29,470); c.stroke(); }
     for(let i=0;i<9;i++) ellipse(c,175+i*27,492,40,18,'#e5eed5',false);
-  }),5.5,5.7); cliff.position.set(3.8,3,-6); waterfall.add(cliff);
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:'#a4cdbe',transparent:true,opacity:0.9})); pool.rotation.x=-Math.PI/2; pool.scale.set(5.3,2,1); pool.position.set(0,0.04,-1.5); waterfall.add(pool);
-  const channelShape=new THREE.Shape();channelShape.moveTo(2.9,6.2);channelShape.lineTo(4.7,6.2);channelShape.bezierCurveTo(4.9,4.6,3.9,3.1,2.8,2.4);channelShape.lineTo(0.7,2.5);channelShape.bezierCurveTo(2.7,3.8,3.5,4.5,2.9,6.2);
-  const channel=new THREE.Mesh(new THREE.ShapeGeometry(channelShape,16),new THREE.MeshBasicMaterial({color:'#a4cdbe',side:THREE.DoubleSide}));channel.rotation.x=-Math.PI/2;channel.position.y=0.045;waterfall.add(channel);
-  const rippleMap=texture(c=>{c.strokeStyle='#e7f0d8';c.lineWidth=7;for(let i=0;i<4;i++){c.beginPath();c.ellipse(256,90+i*100,130,20,0,0,Math.PI);c.stroke();}});
-  const ripples=card(rippleMap,3.8,3);ripples.rotation.x=-Math.PI/2;ripples.position.set(2.1,0.065,-3.5);waterfall.add(ripples);
-  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:64},(_,i)=>new THREE.Vector3(Math.cos(i*Math.PI/32)*5.3,0.06,-1.5+Math.sin(i*Math.PI/32)*2))),new THREE.LineBasicMaterial({color:'#6d9280'})); waterfall.add(rim);
-  for(const z of [0.55,-3.55]) { const r=rock(); r.position.set(0,0.27,z); waterfall.add(r); }
+  }),5.5,5.7); cliff.name='waterfall-cliff';cliff.position.set(3.8,3,-6); waterfall.add(cliff);
+  const riverShape=new THREE.Shape(),outline=riverOutline();outline.forEach(([x,z],i)=>{if(i===0)riverShape.moveTo(x,-z);else riverShape.lineTo(x,-z);});riverShape.closePath();
+  const river=new THREE.Mesh(new THREE.ShapeGeometry(riverShape),new THREE.MeshBasicMaterial({color:'#9dcfc9',side:THREE.DoubleSide}));river.name='curved-river';river.rotation.x=-Math.PI/2;river.position.y=0.045;waterfall.add(river);
+  const bank=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline.map(([x,z])=>new THREE.Vector3(x,0.06,z))),new THREE.LineBasicMaterial({color:'#6d9280'}));waterfall.add(bank);
+  const rippleMap=texture(c=>{c.strokeStyle='#edf7e6';c.lineWidth=7;for(let i=0;i<4;i++){c.beginPath();c.ellipse(256,90+i*100,130,20,0,0,Math.PI);c.stroke();}});
+  const ripples=card(rippleMap,2.1,1.5);ripples.rotation.x=-Math.PI/2;ripples.position.set(3.5,0.065,-3.2);waterfall.add(ripples);
+  for(const z of [0.05,-3.05]) { const r=rock();r.position.set(0,0.27,z);waterfall.add(r); }
   const water=new THREE.Group();
   const streakMap=texture((c)=> {c.strokeStyle='#f5f8e9'; c.lineWidth=9; c.beginPath(); c.moveTo(230,80); c.quadraticCurveTo(205,280,260,440); c.stroke();});
   for(let i=0;i<7;i++) {const s=card(streakMap,0.4,1.4); s.position.set(3.18+(i%4)*0.42,1.5+(i%3)*1.3,-5.94); water.add(s); }
   waterfall.add(water); features.waterfall=waterfall; root.add(waterfall);
-  const bridge=leaf(); bridge.rotation.x=-Math.PI/2; bridge.rotation.z=-0.07; bridge.position.set(2.7,0.1,0.2); bridge.userData.action='leafSelect'; waterfall.add(bridge);
-  const landing=rock(); landing.position.set(0,0.36,-3.55); landing.userData.action='leafPlace'; waterfall.add(landing); features.landing=landing;
-  const home=cottage(); home.position.set(-3.8,0,-4); home.scale.setScalar(0.58); features.home=home; root.add(home);
+  const bridge=leaf();bridge.name='river-leaf'; bridge.rotation.x=-Math.PI/2; bridge.rotation.z=-0.07; bridge.position.set(bridgeSource.x,0.1,bridgeSource.z); bridge.userData.action='leafSelect'; waterfall.add(bridge);
+  const landing=rock(); landing.position.set(0,0.36,-3.05); landing.userData.action='leafPlace'; waterfall.add(landing); features.landing=landing;
+  const home=cottage(); home.name='clearing-cottage';home.position.set(-4.3,0,-1.4); home.scale.setScalar(1.24); features.home=home; root.add(home);
   const clue=card(texture((c)=> { c.fillStyle='#fff1cc'; c.beginPath(); c.roundRect(84,62,350,390,14); c.fill(); c.stroke(); c.fillStyle='#dda6a8'; c.fillRect(130,188,250,175); c.strokeRect(130,188,250,175); c.fillStyle='#fff4df'; for(let y=0;y<3;y++) for(let x=0;x<4;x++) if((x+y)%2===0)c.fillRect(130+x*62.5,188+y*58,62.5,58); c.strokeStyle='#92a570'; c.beginPath(); c.moveTo(180,118); c.lineTo(205,154); c.lineTo(337,105); c.stroke(); }),1,1.1); clue.position.set(2,0.65,-0.7); clue.rotation.z=-0.18; clue.userData.action='primary'; features.clue=clue; root.add(clue);
   const mound=card(texture((c)=> { ellipse(c,256,349,224,105,'#bd9d75'); for(let i=0;i<14;i++) ellipse(c,80+(i*77)%350,306+(i*39)%105,9,6,'#a58a63',false); ellipse(c,224,254,43,27,'#d7a0a0'); ellipse(c,294,254,43,27,'#d7a0a0'); }),3.3,1.3); mound.position.set(0,0.28,-0.5); features.mound=mound; root.add(mound);
   const spade=shovel(); spade.position.set(1.55,0.7,-0.35); spade.rotation.z=-0.4; features.shovel=spade; root.add(spade);
   const brush=card(texture(c=>{c.fillStyle='#c6a076';c.beginPath();c.roundRect(215,40,80,300,22);c.fill();c.stroke();c.fillStyle='#efe0b5';c.beginPath();c.roundRect(135,295,240,155,25);c.fill();c.stroke();c.lineWidth=4;for(let i=0;i<6;i++){c.beginPath();c.moveTo(159+i*37,335);c.lineTo(159+i*37,445);c.stroke();}}),0.38,0.7);features.brush=brush;brush.visible=false;root.add(brush);
-  const gift=tin(); gift.root.position.set(0,0,-0.7); gift.root.userData.toy='tin'; root.add(gift.root);
+  const gift=tin();gift.root.name='keepsake-tin'; gift.root.position.set(0,0,-0.7); gift.root.userData.toy='tin'; root.add(gift.root);
   const birthdayCake=cake(); birthdayCake.name='birthday-cake';birthdayCake.position.set(0,0.6,-0.45); root.add(birthdayCake);
   const cloth=card(texture((c)=> {c.fillStyle='#e0a7a5'; c.beginPath(); c.roundRect(9,9,494,494,20); c.fill(); c.stroke(); c.fillStyle='#fff0d7'; for(let y=0;y<7;y++)for(let x=0;x<7;x++)if((x+y)%2===0)c.fillRect(15+x*69,15+y*69,69,69);}),7.6,4.8); cloth.name='picnic-cloth';cloth.renderOrder=-10;cloth.rotation.x=-Math.PI/2; cloth.position.set(0,0.035,0); features.cloth=cloth; root.add(cloth);
   const stars=Array.from({length:5},(_,i)=>{const s=star();s.position.set(-4.6+i*0.42,0.45+(i%2)*0.2,-0.9);s.userData.toy='stars';root.add(s);return s;});
-  const toyLeaf=leaf();toyLeaf.scale.setScalar(0.28);toyLeaf.position.set(4.5,0.2,-1.3);toyLeaf.rotation.x=-0.7;toyLeaf.userData.toy='leaf';root.add(toyLeaf);
-  const toyPool=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:'#a7cbbb',transparent:true,opacity:0.85}));toyPool.rotation.x=-Math.PI/2;toyPool.scale.set(0.95,0.62,1);toyPool.position.set(4.5,0.04,-1.3);toyPool.userData.toy='leaf';features.toyPool=toyPool;root.add(toyPool);
+  const toyLeaf=leaf();toyLeaf.scale.setScalar(0.28);toyLeaf.position.set(-8.6,0.2,0.4);toyLeaf.rotation.x=-0.7;toyLeaf.userData.toy='leaf';root.add(toyLeaf);
   const constellation=card(texture((c)=>{c.strokeStyle='#fff1bc';c.lineWidth=5;c.beginPath();c.moveTo(58,414);c.lineTo(58,224);c.lineTo(454,224);c.lineTo(454,414);c.closePath();c.moveTo(256,224);c.lineTo(256,56);c.stroke();}),2.4,1.7);constellation.position.set(0,3.05,-0.25);features.constellation=constellation;constellation.visible=false;root.add(constellation);
+  const meadow=new THREE.Group();meadow.name='open-meadow';meadow.position.y=-1.5;root.add(meadow);
+  const hills=card(texture(c=>{c.fillStyle='#9fc68b';c.beginPath();c.moveTo(0,512);c.lineTo(0,290);c.bezierCurveTo(130,90,210,400,330,230);c.bezierCurveTo(400,100,470,200,512,190);c.lineTo(512,512);c.fill();}),38,4.5);hills.position.set(0,0.7,-12);meadow.add(hills);
+  for(const x of [-9,8.5]){const tree=card(treeMap,1.2,2.4);tree.position.set(x,1.05,-10);meadow.add(tree);}
+  const cloudMap=texture(c=>{for(const [x,y,r] of [[100,290,75],[190,230,100],[290,220,130],[390,290,100]])ellipse(c,x,y,r,r*0.7,'#fff9e8',false);});
+  for(let i=0;i<4;i++){const cloud=card(cloudMap,6+i%2*2,3);cloud.position.set(-10+i*7,3.4+(i%2)*0.7,-8-i*0.3);meadow.add(cloud);}
+  const keepsake=card(texture(c=>{c.fillStyle='#fff0cc';c.beginPath();c.roundRect(60,70,390,360,22);c.fill();c.stroke();c.fillStyle='#b77e85';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText('Cảm ơn',256,230);c.fillText('Ngọt ♡',256,310);}),1.5,1.3);keepsake.name='thank-you-keepsake';keepsake.position.set(0,1.7,-0.55);keepsake.renderOrder=6;features.keepsake=keepsake;root.add(keepsake);
+  const wish=card(texture(c=>{c.fillStyle='#fff1d4';c.beginPath();c.roundRect(25,100,460,300,25);c.fill();c.stroke();c.fillStyle='#6c8064';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText('Ngọt luôn vui nhé!',256,275);}),2.3,1.2);wish.name='leaf-wish';wish.position.set(-8.6,1.65,0.4);features.wish=wish;root.add(wish);
   return {root,features,bridge,water,gift,cake:birthdayCake,shovel:spade,stars,toyLeaf,setScene(scene) {
-    const picnic=scene==='picnic'||scene==='freeplay';
-    waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
+    const picnic=scene==='picnic'||scene==='freeplay',plains=['meadow','cottage','dig','picnic','freeplay'].includes(scene);
+    forest.visible=!plains;meadow.visible=plains;dapple.visible=!plains;path.visible=scene!=='waterfall';waterfall.visible=scene==='waterfall'; home.visible=['cottage','dig','picnic','freeplay'].includes(scene);
     clue.visible=scene==='cottage'; mound.visible=scene==='cottage'||scene==='dig'; spade.visible=scene==='cottage'||scene==='dig';
     crumbs.visible=scene==='trail'||scene==='cottage';cloth.visible=picnic;
-    gift.root.visible=scene==='dig'||scene==='freeplay';birthdayCake.visible=picnic;
+    gift.root.visible=scene==='dig'||picnic;birthdayCake.visible=picnic;
     stars.forEach(s=>{s.visible=picnic;});toyLeaf.visible=picnic;
-    toyPool.visible=picnic;constellation.visible=false;
-    ground.material.color.set(picnic?'#cbd49c':'#c2d39b');
-    gift.root.position.set(scene==='freeplay'?3.9:0,0,scene==='freeplay'?-0.7:-0.7);
-    gift.root.scale.setScalar(scene==='freeplay'?0.65:1);
-    birthdayCake.position.set(0,scene==='dig'?0.6:0,-0.45);
+    constellation.visible=false;
+    ground.material.color.set('#c2d39b');ground.scale.y=plains?0.5:1;ground.position.z=plains?16:-10;
+    keepsake.visible=false;wish.visible=false;
   }};
 }

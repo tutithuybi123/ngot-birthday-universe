@@ -1,0 +1,82 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameAction, ToyId, WorldCue, WorldReaction } from '../src/contracts';
+import { createInitialState } from '../src/story/progression';
+import { encodeCheckpoint } from '../src/story/checkpoint';
+
+const runtime = vi.hoisted(() => ({ callbacks: [] as { emit: (action: GameAction) => void; present: (cue: WorldCue) => void; react: (reaction: WorldReaction) => void }[], speech: vi.fn(), cancel: vi.fn(), pause: vi.fn() }));
+vi.mock('../src/world/index', () => ({ createWorld: vi.fn(async (_container, emit, present, react) => {
+  runtime.callbacks.push({ emit, present, react });
+  return { update: vi.fn(), resize: vi.fn(), dispose: vi.fn(), playToy: (toy: ToyId) => react({ toy, text: `Món đồ ${toy} đã thay đổi.`, speaker: 'hachiware' }) };
+}) }));
+vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: vi.fn(), unlock: vi.fn(), dispose: vi.fn() }) }));
+import { mountApp } from '../src/app';
+
+class Element extends EventTarget {
+  textContent = ''; innerHTML = ''; hidden = false; disabled = false; open = false; checked = false; dataset: Record<string, string> = {}; tagName = 'DIV';
+  append(): void {}
+  replaceChildren(): void {}
+  showModal(): void { this.open = true; }
+  close(): void { this.open = false; }
+  click(): void { if (!this.disabled) this.dispatchEvent(new Event('click')); }
+}
+
+class Root extends Element {
+  elements = new Map<string, Element>();
+  toys = ['chiikawa', 'hachiware', 'usagi', 'stars', 'leaf', 'tin'].map(toy => { const button = new Element(); button.dataset.toy = toy; return button; });
+  querySelector(selector: string): Element {
+    if (!this.elements.has(selector)) this.elements.set(selector, new Element());
+    return this.elements.get(selector)!;
+  }
+  querySelectorAll(): Element[] { return this.toys; }
+}
+
+let cleanup: (() => void) | undefined;
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+beforeEach(() => {
+  runtime.callbacks.length = 0;
+  vi.clearAllMocks();
+  const state = { ...createInitialState(), scene: 'freeplay' as const, phase: 'freeplay' as const, leaf: 'crossed' as const, cakeRevealed: true, picnicPrepared: true, candleBlown: true, sound: true };
+  const storage = new Map([['ngot-birthday-v1', encodeCheckpoint(state)]]);
+  const document = Object.assign(new EventTarget(), { hidden: false, createElement: () => new Element(), documentElement: { style: { setProperty: vi.fn() } } });
+  const window = Object.assign(new EventTarget(), { visualViewport: Object.assign(new EventTarget(), { height: 390 }), setTimeout, clearTimeout });
+  vi.stubGlobal('document', document);
+  vi.stubGlobal('window', window);
+  vi.stubGlobal('innerHeight', 390);
+  vi.stubGlobal('innerWidth', 844);
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  vi.stubGlobal('localStorage', { getItem: (key: string) => storage.get(key), setItem: (key: string, value: string) => storage.set(key, value) });
+});
+afterEach(() => { cleanup?.(); cleanup = undefined; vi.unstubAllGlobals(); });
+
+describe('shell world reaction integration', () => {
+  it('shows the same world feedback from a toy button or a canvas callback and does not repeat speech on resume', async () => {
+    const root = new Root();
+    cleanup = mountApp(root as unknown as HTMLElement);
+    await settle();
+    root.toys[3].click();
+    expect(root.querySelector('.line').textContent).toBe('Món đồ stars đã thay đổi.');
+    expect(runtime.speech).toHaveBeenCalledTimes(1);
+    root.querySelector('.menu-button').click();
+    runtime.callbacks[0].react({ toy: 'leaf', text: 'Không được hiện lúc pause.', speaker: 'usagi' });
+    expect(root.querySelector('.line').textContent).toBe('Món đồ stars đã thay đổi.');
+    root.querySelector('.continue').click();
+    expect(runtime.speech).toHaveBeenCalledTimes(1);
+    runtime.callbacks[0].react({ toy: 'leaf', text: 'Chiếc thuyền lá trôi một vòng.', speaker: 'chiikawa' });
+    expect(root.querySelector('.line').textContent).toBe('Chiếc thuyền lá trôi một vòng.');
+    expect(runtime.speech).toHaveBeenLastCalledWith('chiikawa', 'Chiếc thuyền lá trôi một vòng.');
+    expect(root.innerHTML).not.toContain('scene-title');
+  });
+  it('ignores reaction and cue callbacks from a replaced world load', async () => {
+    const root = new Root();
+    cleanup = mountApp(root as unknown as HTMLElement);
+    await settle();
+    const stale = runtime.callbacks[0];
+    root.querySelector('.retry').click();
+    await settle();
+    runtime.callbacks[1].react({ toy: 'tin', text: 'Hộp có lời cảm ơn.' });
+    stale.react({ toy: 'stars', text: 'Phản hồi cũ.' });
+    stale.present({ token: 999, scene: 'orbit', text: 'Cảnh cũ.' });
+    expect(root.querySelector('.line').textContent).toBe('Hộp có lời cảm ơn.');
+  });
+});

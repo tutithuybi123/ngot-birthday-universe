@@ -25,10 +25,15 @@ export const scripts: Record<SceneId, Dialogue[]> = {
     { speaker: 'hachiware', text: 'Ngọt chọn lá, rồi đặt hai đầu lên hai hòn đá giúp tụi mình nhé.' },
     { speaker: 'usagi', text: 'Ura!' },
   ],
+  meadow: [
+    { speaker: 'chiikawa', text: 'Ra khỏi rừng rồi… trời rộng quá, Ngọt nhỉ.' },
+    { speaker: 'hachiware', text: 'Con đường uốn qua đồng cỏ này sẽ đưa mình tới nhà. Đi thêm một đoạn nhé.' },
+    { speaker: 'usagi', text: 'Yaha!' },
+  ],
   cottage: [
     { speaker: 'hachiware', text: 'Tới nhà rồi! Trên tờ giấy kia có vẽ một chiếc khăn picnic.' },
     { speaker: 'chiikawa', text: 'Mấy vụn nhỏ… dừng ngay cạnh chiếc xẻng.' },
-    { speaker: 'hachiware', text: 'Có cả một gò đất mới dưới gốc cây. Hình như ở đó có gì đấy.' },
+    { speaker: 'hachiware', text: 'Có cả một gò đất mới trước sân. Hình như ở đó có gì đấy.' },
     { speaker: 'usagi', text: 'Ura!' },
     { speaker: 'chiikawa', text: 'Usagi… cậu biết gì về chỗ này phải không?' },
     { speaker: 'hachiware', text: 'Ngọt muốn cùng đào thử không? Mình gạt đất nhẹ tay thôi nhé.' },
@@ -41,7 +46,7 @@ export const scripts: Record<SceneId, Dialogue[]> = {
     { speaker: 'chiikawa', text: 'Hộp đóng kín… bánh bên trong vẫn được bọc sạch sẽ.' },
     { speaker: 'hachiware', text: 'Còn những vụn trên đường là bánh quy Usagi mang theo đấy!' },
     { speaker: 'usagi', text: 'Yaha!' },
-    { speaker: 'hachiware', text: 'Mình mang bánh ra bãi cỏ, trải khăn rồi cùng mừng sinh nhật nhé.' },
+    { speaker: 'hachiware', text: 'Bãi cỏ ngay đây đẹp quá. Mình trải khăn, đặt bánh xuống rồi cùng mừng sinh nhật nhé.' },
   ],
   picnic: [
     { speaker: 'hachiware', text: 'Chúc mừng sinh nhật Ngọt!' },
@@ -54,5 +59,6 @@ export const scripts: Record<SceneId, Dialogue[]> = {
 
 export const sceneNames: Record<SceneId, string> = {
   orbit: 'Một chuyến đi nhỏ', forest: 'Dưới tán rừng', trail: 'Những dấu lạ', waterfall: 'Chiếc cầu bằng lá',
+  meadow: 'Qua đồng cỏ',
   cottage: 'Căn nhà bên rừng', dig: 'Một bí mật nho nhỏ', picnic: 'Sinh nhật của Ngọt', freeplay: 'Ở đây cùng nhau',
 };

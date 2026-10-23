@@ -1,9 +1,9 @@
-export const sceneIds = ['orbit', 'forest', 'trail', 'waterfall', 'cottage', 'dig', 'picnic', 'freeplay'] as const;
+export const sceneIds = ['orbit', 'forest', 'trail', 'waterfall', 'meadow', 'cottage', 'dig', 'picnic', 'freeplay'] as const;
 
 export type SceneId = (typeof sceneIds)[number];
 export type CharacterId = 'chiikawa' | 'hachiware' | 'usagi';
 export type ToyId = CharacterId | 'stars' | 'leaf' | 'tin';
-export type AnimationKind = 'enter' | 'travel' | 'placeLeaf' | 'cross' | 'dig' | 'celebrate';
+export type AnimationKind = 'enter' | 'travel' | 'placeLeaf' | 'cross' | 'dig' | 'preparePicnic' | 'celebrate';
 
 export interface GameState {
   scene: SceneId;
@@ -11,6 +11,7 @@ export interface GameState {
   dialogueIndex: number;
   leaf: 'shore' | 'selected' | 'placed' | 'crossed';
   cakeRevealed: boolean;
+  picnicPrepared: boolean;
   candleBlown: boolean;
   animation: { kind: AnimationKind; token: number } | null;
   paused: boolean;
@@ -46,4 +47,10 @@ export interface WorldCue {
   scene: SceneId;
 }
 
-export type WorldFactory = (container: HTMLElement, emit: (action: GameAction) => void, present?: (cue: WorldCue) => void) => Promise<World>;
+export interface WorldReaction {
+  toy: ToyId;
+  text: string;
+  speaker?: CharacterId;
+}
+
+export type WorldFactory = (container: HTMLElement, emit: (action: GameAction) => void, present?: (cue: WorldCue) => void, react?: (reaction: WorldReaction) => void) => Promise<World>;

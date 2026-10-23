@@ -1,8 +1,16 @@
 # Kiểm chứng và giới hạn
 
-Cập nhật 23/10/2026 cho game tám cảnh đã được duyệt. Kết quả canonical hiện tại được đối chiếu trực tiếp với receipt và log; journey trình duyệt cuối cùng có evidence riêng do Manager bổ sung.
+Cập nhật 23/10/2026 cho revision chín cảnh có đồng cỏ. Receipt 27 test và live drive tám cảnh bên dưới là bằng chứng lịch sử trước revision này; không chứng minh tuyến mới. Evidence hiện tại nằm ở phần ngay dưới.
 
-## Kết quả canonical mới nhất
+## Revision sông và đồng cỏ — phạm vi hiện tại
+
+Tuyến hiện tại: `orbit → forest → trail → waterfall → meadow → cottage → dig → picnic → freeplay`. Canonical pipeline đã chạy ngày 23/10/2026: comment-lint, worktree-lint, TypeScript, Vitest 53/53 test trong 6 file, production build đều exit 0. Receipt tại `.git/harness-ci/result.json`; JS `index-DyHaVGlE.js` 629.00 kB, gzip 163.33 kB, còn cảnh báo chunk >500 kB.
+
+Coverage bổ sung gồm route qua meadow, dig/preparePicnic tại chỗ, checkpoint v2 và restart chuẩn bị picnic, callback world cũ, phản ứng đồ chơi qua shell, buffer audio trong context gesture-resume, lựa chọn clip theo thoại và cancel khi mute/pause/decode chậm/resume lỗi. Test shell/audio dùng mock; recovery dùng renderer/asset giả lập, không chứng minh phát âm trên iPhone hay recovery GPU thật.
+
+Manager đã chơi tuyến chín cảnh bằng control công khai trên production preview, touch emulation 844×390; đã xem frame qua cầu, đào và chuẩn bị picnic, xác nhận đồng bằng không nhà, tới nhà bằng hành động riêng, đào/trải khăn không đổi địa điểm, thổi nến và vào freeplay tại chỗ. Đã sửa sau quan sát: lá bị thoại che, cast/đạo cụ quá thấp, hộp chồng bánh, nền hở và lời chúc lá bị Usagi che. Đã thử ba đồ chơi và chạm trực tiếp hộp bằng raycast; kết quả giữ lại và text khớp. 667×375 đã quan sát picnic/freeplay, 390×844 có màn xoay ngang; trở lại ngang cần Tiếp tục và giữ đúng bước thổi nến. Ảnh/frames mới ở `artifacts/local/browser/river-meadow/`; ảnh ở thư mục cha thuộc tuyến cũ. Crossing exit tránh cliff là sửa cuối, cần lấy mẫu lại sau reload. WebAudio trace có local MP3 và AudioBufferSource/Oscillator activity; desktop Chromium không chứng minh tiếng trên iPhone thật. Các mục Drive khác chưa có kết quả riêng vẫn chưa xác nhận.
+
+## Receipt lịch sử trước revision đồng cỏ — 23/10/2026
 
 Receipt: `.git/harness-ci/result.json`, `ok: true`, `failure: null`, head `21bbc39234927431c416b22d71eec00126e6f0b1`, base `67c9a530c46ce9cc828aeac7358707a455fd61dd`. Cả năm stage exit 0; thời gian ghi trong receipt là 12.794 giây. Receipt chứa hash từng input và log; kết quả thuộc snapshot đó, không tự bao phủ thay đổi sau lượt chạy.
 
@@ -25,7 +33,7 @@ Build snapshot: JS 622.44 kB, gzip 161.14 kB; Vite vẫn cảnh báo chunk lớn
 
 World recovery chạy renderer, canvas, ảnh và DOM giả lập; dùng object graph Three.js thật để kiểm tra orchestration. Đây là bằng chứng cấu trúc, trạng thái và luồng callback, không xác nhận driver WebGL/context recovery thật, ảnh tải được trên iPhone, raycast bằng tay hay chất lượng chuyển động. Choreography kiểm tra dữ liệu hình học, không chứng minh back-view đẹp hoặc động tác tự nhiên.
 
-## Live drive của Manager — 23/10/2026
+## Live drive lịch sử tám cảnh của Manager — 23/10/2026
 
 Manager đã chơi bản production `dist` tại `http://localhost:5173/`, viewport 844×390 với coarse pointer trên trình duyệt desktop. Đây là journey thực qua các control công khai; phạm vi quan sát cụ thể như sau, không phải toàn bộ matrix phía dưới.
 
@@ -46,7 +54,7 @@ Manager đã chơi bản production `dist` tại `http://localhost:5173/`, viewp
 - Dig: `dig-final-50.jpg`, `dig-final-85.jpg`, `dig-final-115.jpg`, `dig-final-150.jpg`, `dig-final-185.jpg`.
 - [reveal-final.png](../artifacts/local/browser/reveal-final.png).
 
-Trước lượt lấy mẫu cuối, Manager cũng kiểm tra cùng code ở 390×844/coarse: portrait gate và thư hoạt động, xoay ngang rồi Tiếp tục giữ đúng thoại picnic. Thử chặn sprite đưa tới fallback có đọc thư và retry; sau khi gỡ chặn, retry thành công. Đây là lỗi tải asset được thử thật, không phải thử mất/khôi phục GPU context. Truy vấn console warn/error hiện tại trả rỗng.
+Trước lượt lấy mẫu lịch sử đó, Manager cũng kiểm tra cùng code ở 390×844/coarse: portrait gate và thư hoạt động, xoay ngang rồi Tiếp tục giữ đúng thoại picnic. Thử chặn sprite đưa tới fallback có đọc thư và retry; sau khi gỡ chặn, retry thành công. Đây là lỗi tải asset được thử thật, không phải thử mất/khôi phục GPU context. Console warn/error trả rỗng tại thời điểm lượt đó.
 
 Chưa chạy lại live toàn bộ bàn phím, reduced motion hoặc Bỏ qua ở lượt cuối. Các sprite front/back vẫn là ảnh still được transform, không có walk cycle khớp xương. Duyệt art/motion của người dùng còn mở; iPhone thật, GPU context recovery thật và các tiêu chí chưa nêu trong bảng vẫn chưa được xác nhận.
 
@@ -87,8 +95,8 @@ Mở `http://127.0.0.1:4173/`. Development dùng `npm run dev`, lấy URL thật
 - Ghi viewport, coarse/fine pointer, DPR, trình duyệt và thiết bị thật. Kiểm tra console và Network có sprite/font tải thành công.
 - Canvas ở `#world canvas`; shell loading `.loading-screen`, lỗi `.fallback-screen`, dọc `.portrait-screen`, pause `.resume-screen`.
 - Kiểm tra WebGL tạo được renderer. Chặn asset hoặc WebGL để thử đường lỗi; phải còn Đọc lời chúc và Thử mở lại, không spinner vô hạn.
-- Kiểm tra settings mặc định âm OFF; tone chỉ sau gesture. Không có yêu cầu microphone, nhạc ngoài hoặc đăng nhập.
-- `localStorage` có key `ngot-birthday-v1`; storage không khả dụng hoặc dữ liệu hỏng phải không crash.
+- Kiểm tra settings mặc định âm OFF; clip/fallback chỉ sau gesture. Kiểm tra năm request `/assets/audio/` tải/decode được, chọn giọng theo nhân vật/nội dung, mute/pause chặn phát muộn; xem [nguồn âm](AUDIO-SOURCES.md). Không có microphone, nhạc nền ngoài hoặc đăng nhập.
+- `localStorage` có key `ngot-birthday-v1` với envelope version 2; bản v1 reset về orbit. Storage không khả dụng hoặc dữ liệu hỏng phải không crash.
 
 ## Drive
 
@@ -99,15 +107,18 @@ Bảng dưới là procedure đầy đủ theo implementation. Phần đã chạ
 | Orbit | `#world canvas` hoặc `.story-area .primary` / Ghé thăm | Cầu có che khuất phía sau, đất/mây lệch tốc độ; không thấy nhà/thác/bánh/tuyến nhiệm vụ khi quay; cùng vào rừng |
 | Rừng và lối mòn | `.story-area .primary`, Enter/Space khi focus ngoài control | Hiện nguyên từng câu, gọi Ngọt; tap đúp không nuốt nhiều dòng; controls khóa trong travel |
 | Cầu lá | Chọn lá → Đặt lá → chờ `placeLeaf` → Qua thôi hoặc raycast vật tương ứng | Trong lúc lá bay không được qua; chỉ báo đặt vững sau completion, hai đầu tựa hai đá; nhóm qua hồ nông, không xuống dòng thác |
-| Nhà và đào | Đọc thoại/tờ giấy → Đào cùng nhau | Không kể thìa rơi khi chưa có thìa trên sân khấu; không có bánh trước reveal; một xác nhận nối travel tới đào hộp kín, phủi sạch rồi mở |
+| Đồng cỏ | Hoàn tất qua cầu → thoại meadow → Đi tiếp tới nhà | Trời rộng, mây/đồi/đường uốn, chưa thấy nhà; phải xác nhận thêm mới tới cottage |
+| Nhà và đào | Đọc thoại/tờ giấy → Đào cùng nhau | Nhà ở bãi cỏ mở, gò đất trước sân; không kể vật chưa hiện; một xác nhận đào tại chỗ, không travel; hộp kín được phủi trước khi mở bánh |
+| Chuẩn bị picnic | Reveal → Trải khăn picnic | Khăn mở và bánh được đặt ngay cùng sân, vị trí nhà/đạo cụ giữ nhất quán; không wipe lá hoặc cả nhóm rời sân; thoại chúc chỉ sau completion |
 | Thời điểm lời thoại | Đọc trail trước khi rời cảnh, đọc cottage trước đào | Quả sồi được mô tả đang thấy, không kể đã lăn trước animation; câu chữ không khẳng định động tác/vật thể chưa hiện |
 | Skip | `.skip` chỉ hiện khi animation dig | Dừng đúng dig reveal, còn đủ thoại reveal, không tự đến picnic |
-| Sinh nhật | Tới picnic → đọc lời chúc → Thổi nến → Ở lại chơi | Không xin microphone; sau vỗ tay vẫn chờ xác nhận, tới freeplay không tự rời |
-| Freeplay | `[data-toy="stars"]`, `leaf`, `tin`, ba tên nhân vật hoặc canvas | Phản ứng riêng; lá nhỏ bên khăn độc lập cầu lá ở thác |
+| Sinh nhật | Chuẩn bị xong → đọc lời chúc → Thổi nến → Ở lại chơi | Không xin microphone; sau vỗ tay vẫn chờ xác nhận, vào freeplay tại chỗ; không tiêu đề sinh nhật góc trái trên |
+| Freeplay | `[data-toy="stars"]`, `leaf`, `tin`, ba tên nhân vật hoặc canvas | Sao thành bánh kỷ niệm, lá nâng lời chúc, hộp có lời cảm ơn; text và hình đồng nhất, nút/canvas cùng phản ứng, lặp được; lá cầu độc lập |
+| Âm thanh | Bật âm sau gesture, đi thoại và toy; pause/mute trong lúc clip tải | Usagi/Hachiware dùng clip theo thoại, lời chúc Hachiware không phát nani; Chiikawa tổng hợp; không phát chồng hoặc phát muộn sau pause/mute; thử resume/decode lỗi |
 | Menu và bàn phím | `.menu-button`, Esc, Tab, `.continue`, `.quick` | Focus rõ; Xem nhanh chỉ bỏ thoại cảnh hiện tại; tiếp tục không phát input tồn đọng |
 | Thư mọi ngả | `.open-letter`, `.portrait-letter`, `.loading-letter`, `.fallback-letter`, `.resume-letter` | `.letter-dialog` đọc/scroll/đóng được, không cần thắng game, không tự nhảy scene |
 | Pause chồng nhau | Menu/thư + ẩn tab; portrait giữa cross/dig | Không lý do nào gỡ pause của lý do khác; quay lại phải Tiếp tục; đúng dòng/beat, không nhân đôi cue |
-| Reload | Refresh giữa thoại, leaf selected/placed, dig chạy và reveal | Placement chưa commit về selected; đào chưa reveal về dig/ready để chạm Đào cùng nhau phát lại toàn bộ khoảng 5 giây; reveal/đặt lá/qua cầu đã commit giữ nguyên, không hứa persistence từng đoạn đào |
+| Reload | Refresh giữa thoại, leaf selected/placed, dig/reveal và preparePicnic | Placement chưa commit về selected; đào chưa reveal về dig/ready để chạm Đào cùng nhau phát lại; chuẩn bị picnic chưa commit phải trải khăn lại trước nến; reveal/đặt lá/qua cầu đã commit giữ nguyên; v1 reset an toàn về orbit |
 | Replay | `.replay` và `.orbit` trong menu | Chơi lại từ forest hoặc orbit riêng; callback token cũ không làm tiến trình mới nhảy cảnh |
 | Context lỗi | Mất/khôi phục context hoặc chặn tạo WebGL | Màn phục hồi rõ, đọc thư/retry được; context hồi cần explicit resume |
 | Reduced motion | `.motion` / hệ điều hành trước mở trang | Quả cầu đứng mặc định, chuyển cảnh êm; không bỏ thoại/hành động |

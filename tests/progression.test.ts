@@ -15,19 +15,44 @@ function reach(scene: SceneId): GameState {
     else if (state.scene === 'waterfall' && state.leaf === 'selected') state = reduceGame(state, { type: 'leafPlace' });
     else state = reduceGame(state, { type: 'primary' });
   }
-  return finish(state);
+  return state.animation?.kind === 'dig' ? state : finish(state);
 }
 
 describe('public story actions', () => {
-  it('one cottage confirmation carries through approach into excavation', () => {
+  it('one cottage confirmation starts excavation in the same clearing without travel', () => {
     const cottage = reduceGame(reach('cottage'), { type: 'skipDialogue' });
     const approach = reduceGame(cottage, { type: 'primary' });
     expect(approach.scene).toBe('dig');
-    expect(approach.animation?.kind).toBe('travel');
-    const excavation = finish(approach);
-    expect(excavation.animation?.kind).toBe('dig');
-    expect(excavation.cakeRevealed).toBe(false);
-    expect(reduceGame(excavation, { type: 'primary' })).toBe(excavation);
+    expect(approach.animation?.kind).toBe('dig');
+    expect(approach.cakeRevealed).toBe(false);
+    expect(reduceGame(approach, { type: 'primary' })).toBe(approach);
+  });
+  it('leaves the forest via meadow and waits for a deliberate walk to the cottage', () => {
+    let state = reduceGame(reach('waterfall'), { type: 'skipDialogue' });
+    state = reduceGame(state, { type: 'primary' });
+    state = finish(reduceGame(state, { type: 'primary' }));
+    state = finish(reduceGame(state, { type: 'primary' }));
+    expect(state.scene).toBe('meadow');
+    expect(state.animation?.kind).toBe('travel');
+    state = finish(state);
+    expect(state.phase).toBe('dialogue');
+    expect(reduceGame(state, { type: 'primary' })).toBe(state);
+    state = reduceGame(state, { type: 'skipDialogue' });
+    expect(reduceGame(state, { type: 'primary' }).scene).toBe('cottage');
+  });
+  it('prepares picnic in place before opening wishes or accepting the candle action', () => {
+    let state = finish(reach('dig'));
+    state = reduceGame(state, { type: 'skipDialogue' });
+    state = reduceGame(state, { type: 'primary' });
+    expect(state.scene).toBe('picnic');
+    expect(state.animation?.kind).toBe('preparePicnic');
+    expect(state.picnicPrepared).toBe(false);
+    expect(reduceGame(state, { type: 'primary' })).toBe(state);
+    const token = state.animation!.token;
+    state = finish(state);
+    expect(state.picnicPrepared).toBe(true);
+    expect(state.phase).toBe('dialogue');
+    expect(reduceGame(state, { type: 'animationDone', token })).toBe(state);
   });
   it('accepts a paused active caption but rejects captions after settlement or replay', () => {
     const active = reduceGame(createInitialState(), { type: 'primary' });
@@ -110,7 +135,7 @@ describe('public story actions', () => {
     expect(resumed.animation).toEqual(animation.animation);
     expect(finish(resumed).scene).toBe('forest');
   });
-  it('reaches freeplay through all eight scenes and an explicit candle celebration', () => {
+  it('reaches freeplay without leaving the clearing after an explicit candle celebration', () => {
     let state = reach('picnic');
     state = reduceGame(state, { type: 'skipDialogue' });
     state = reduceGame(state, { type: 'primary' });
@@ -118,6 +143,9 @@ describe('public story actions', () => {
     state = finish(state);
     expect(state.candleBlown).toBe(true);
     expect(state.scene).toBe('picnic');
-    expect(reduceGame(state, { type: 'primary' }).scene).toBe('freeplay');
+    const freeplay = reduceGame(state, { type: 'primary' });
+    expect(freeplay.scene).toBe('freeplay');
+    expect(freeplay.phase).toBe('freeplay');
+    expect(freeplay.animation).toBeNull();
   });
 });
