@@ -3,12 +3,12 @@ import type { GameAction, ToyId, WorldCue, WorldReaction } from '../src/contract
 import { createInitialState } from '../src/story/progression';
 import { encodeCheckpoint } from '../src/story/checkpoint';
 
-const runtime = vi.hoisted(() => ({ callbacks: [] as { emit: (action: GameAction) => void; present: (cue: WorldCue) => void; react: (reaction: WorldReaction) => void }[], speech: vi.fn(), cancel: vi.fn(), pause: vi.fn() }));
+const runtime = vi.hoisted(() => ({ callbacks: [] as { emit: (action: GameAction) => void; present: (cue: WorldCue) => void; react: (reaction: WorldReaction) => void }[], speech: vi.fn(), cancel: vi.fn(), pause: vi.fn(), update: vi.fn(), enabled: vi.fn() }));
 vi.mock('../src/world/index', () => ({ createWorld: vi.fn(async (_container, emit, present, react) => {
   runtime.callbacks.push({ emit, present, react });
-  return { update: vi.fn(), resize: vi.fn(), dispose: vi.fn(), playToy: (toy: ToyId) => react({ toy, text: `Món đồ ${toy} đã thay đổi.`, speaker: 'hachiware' }) };
+  return { update: runtime.update, resize: vi.fn(), dispose: vi.fn(), playToy: (toy: ToyId) => react({ toy, text: `Món đồ ${toy} đã thay đổi.`, speaker: 'hachiware' }) };
 }) }));
-vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: vi.fn(), unlock: vi.fn(), dispose: vi.fn() }) }));
+vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: runtime.enabled, unlock: vi.fn(), dispose: vi.fn() }) }));
 import { mountApp } from '../src/app';
 
 class Element extends EventTarget {
@@ -50,6 +50,18 @@ beforeEach(() => {
 afterEach(() => { cleanup?.(); cleanup = undefined; vi.unstubAllGlobals(); });
 
 describe('shell world reaction integration', () => {
+  it('opens old saves with sound and full movement and keeps the pause menu minimal', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => encodeCheckpoint({ ...createInitialState(), sound: false, reducedMotion: true }), setItem: vi.fn() });
+    const root = new Root();
+    cleanup = mountApp(root as unknown as HTMLElement);
+    await settle();
+    expect(runtime.enabled).toHaveBeenCalledWith(true);
+    expect(runtime.update).toHaveBeenLastCalledWith(expect.objectContaining({ sound: true, reducedMotion: false }));
+    const menu = root.innerHTML.match(/<dialog class="menu-dialog">([\s\S]*?)<\/dialog>/)![1];
+    const resume = root.innerHTML.match(/<section class="resume-screen"[^>]*>([\s\S]*?)<\/section>/)![1];
+    expect([...menu.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(match => match[1])).toEqual(['Tiếp tục', 'Quay lại từ hành tinh']);
+    expect([...resume.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(match => match[1])).toEqual(['Tiếp tục']);
+  });
   it('shows the same world feedback from a toy button or a canvas callback and does not repeat speech on resume', async () => {
     const root = new Root();
     cleanup = mountApp(root as unknown as HTMLElement);

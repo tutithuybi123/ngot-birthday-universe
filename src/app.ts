@@ -48,12 +48,12 @@ export function mountApp(root: HTMLElement) {
     <div class="loading-screen"><span class="loading-orbit" aria-hidden="true"></span><p role="status">Đang mở một thế giới nho nhỏ…</p><button class="loading-letter quiet">Đọc lời chúc</button></div>
     <section class="fallback-screen" hidden><h1>Thế giới đang nghỉ một chút</h1><p class="error-copy">Chưa mở được khung cảnh. Lời chúc của Ngọt vẫn ở đây.</p><button class="retry primary">Thử mở lại</button><button class="fallback-letter quiet">Đọc lời chúc</button></section>
     <section class="portrait-screen" hidden><svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="21" y="12" width="23" height="40" rx="5"/><path d="M12 29a22 22 0 0 1 36-15m0-7v8h-8M52 35a22 22 0 0 1-36 15m0 7v-8h8"/></svg><h1>Xoay ngang để cùng đi nhé</h1><p>Chuyến đi vẫn chờ Ngọt ở đúng chỗ vừa dừng.</p><button class="portrait-letter primary">Đọc lời chúc</button></section>
-    <section class="resume-screen" hidden><h1>Mình đi tiếp nhé?</h1><p>Ba người bạn vẫn đang đợi Ngọt.</p><button class="resume primary">Tiếp tục</button><button class="resume-letter quiet">Đọc lời chúc</button></section>
-    <dialog class="menu-dialog"><h2>Một chút nghỉ chân</h2><button class="continue primary">Tiếp tục</button><button class="open-letter">Đọc lời chúc</button><button class="quick">Xem nhanh lời thoại cảnh này</button><label class="setting"><span>Âm thanh nhẹ</span><input class="sound" type="checkbox" /></label><label class="setting"><span>Giảm chuyển động</span><input class="motion" type="checkbox" /></label><div class="replay-options"><button class="replay">Chơi lại chuyến đi</button><button class="orbit">Xem lại hành tinh</button></div><p class="keyboard-help">Enter / Space: tiếp · Esc: menu</p></dialog>
+    <section class="resume-screen" hidden><h1>Mình đi tiếp nhé?</h1><p>Ba người bạn vẫn đang đợi Ngọt.</p><button class="resume primary">Tiếp tục</button></section>
+    <dialog class="menu-dialog"><h2>Một chút nghỉ chân</h2><button class="continue primary">Tiếp tục</button><button class="orbit">Quay lại từ hành tinh</button></dialog>
     <dialog class="letter-dialog"><button class="close-letter quiet" aria-label="Đóng lời chúc">Đóng</button><article><h1></h1><div class="letter-copy"></div></article></dialog>
   </main>`;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-  const initial = restore() ?? { ...createInitialState(), reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  const initial = { ...(restore() ?? createInitialState()), sound: true, reducedMotion: false };
   const controller = createGameController(initial);
   const audio = createAudio();
   const worldContainer = get('#world');
@@ -161,9 +161,6 @@ export function mountApp(root: HTMLElement) {
     get<HTMLButtonElement>('.skip').disabled = state.paused;
     get('.hint').textContent = state.animation ? 'Đợi các bạn một chút nhé' : state.scene === 'waterfall' && state.leaf === 'selected' ? 'Đặt lá lên hai điểm tựa' : state.phase === 'dialogue' ? 'Một lần chạm, một câu chuyện nhỏ' : '';
     get('.toys').hidden = state.scene !== 'freeplay';
-    get<HTMLButtonElement>('.quick').disabled = state.phase !== 'dialogue';
-    get<HTMLInputElement>('.sound').checked = state.sound;
-    get<HTMLInputElement>('.motion').checked = state.reducedMotion;
     world?.update(state);
     try { localStorage.setItem(checkpointKey, encodeCheckpoint(state)); } catch { return; }
   }
@@ -197,7 +194,7 @@ export function mountApp(root: HTMLElement) {
   get('.continue').addEventListener('click', closeMenu);
   menu.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
   get('.skip').addEventListener('click', () => send({ type: 'skipAnimation' }));
-  for (const selector of ['.open-letter', '.portrait-letter', '.fallback-letter', '.loading-letter', '.resume-letter']) get(selector).addEventListener('click', openLetter);
+  for (const selector of ['.portrait-letter', '.fallback-letter', '.loading-letter']) get(selector).addEventListener('click', openLetter);
   function closeLetter() {
     letter.close();
     release('letter');
@@ -209,19 +206,9 @@ export function mountApp(root: HTMLElement) {
     syncPause();
     blockedUntil = performance.now() + 280;
   });
-  get('.quick').addEventListener('click', () => {
+  get('.orbit').addEventListener('click', () => {
     closeMenu();
-    controller.dispatch({ type: 'skipDialogue' });
-  });
-  get<HTMLInputElement>('.sound').addEventListener('change', event => {
-    const enabled = (event.target as HTMLInputElement).checked;
-    controller.dispatch({ type: 'setSound', enabled });
-    if (enabled) void audio.unlock();
-  });
-  get<HTMLInputElement>('.motion').addEventListener('change', event => controller.dispatch({ type: 'setMotion', reduced: (event.target as HTMLInputElement).checked }));
-  for (const [selector, orbit] of [['.replay', false], ['.orbit', true]] as const) get(selector).addEventListener('click', () => {
-    closeMenu();
-    controller.dispatch({ type: 'replay', orbit });
+    controller.dispatch({ type: 'replay', orbit: true });
   });
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-toy]')) button.addEventListener('click', () => {
     if (controller.getState().paused) return;

@@ -5,7 +5,7 @@ import { scripts } from './script';
 let latestToken = 0;
 
 export function createInitialState(): GameState {
-  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, picnicPrepared: false, candleBlown: false, animation: null, paused: false, reducedMotion: false, sound: false };
+  return { scene: 'orbit', phase: 'ready', dialogueIndex: 0, leaf: 'shore', cakeRevealed: false, picnicPrepared: false, candleBlown: false, animation: null, paused: false, reducedMotion: false, sound: true };
 }
 
 function enterScene(state: GameState, scene: SceneId): GameState {

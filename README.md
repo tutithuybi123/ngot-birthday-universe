@@ -14,7 +14,7 @@ Hành tinh mở đầu là mesh cầu thật với lớp mây quay khác tốc �
 
 Điện thoại dùng khung ngang. Thiết bị có con trỏ thô ở khung dọc hiện lời mời xoay và vẫn đọc được thư. PC dùng cửa sổ thường. Enter/Space thực hiện thao tác chính khi focus ngoài control; Esc mở menu; Tab dùng các nút DOM. Chạm đúp và thao tác trong chuyển cảnh bị chặn, không xếp hàng.
 
-Âm thanh mặc định tắt. Bật trong menu cho phép Web Audio phát clip phản ứng ngắn theo nhân vật/nội dung sau gesture: ba clip Usagi, hai clip Hachiware; Chiikawa dùng âm tổng hợp. Clip là nguồn cộng đồng do người dùng gửi, không phải chứng nhận nguồn chính thức hay quyền sử dụng; xem [nguồn và SHA-256](docs/AUDIO-SOURCES.md). Không có nhạc nền. Lời chúc mặc định chung, không chữ ký, sửa tại [src/content.ts](src/content.ts). Thoại nằm ở [src/story/script.ts](src/story/script.ts).
+Âm thanh mặc định bật, chuyển động đầy đủ; áp dụng cả khi mở save cũ. Web Audio bắt đầu sau lần chạm đầu tiên, phát clip phản ứng ngắn theo nhân vật/nội dung: ba clip Usagi, hai clip Hachiware; Chiikawa dùng âm tổng hợp. Clip là nguồn cộng đồng do người dùng gửi, không phải chứng nhận nguồn chính thức hay quyền sử dụng; xem [nguồn và SHA-256](docs/AUDIO-SOURCES.md). Menu chỉ có Tiếp tục và Quay lại từ hành tinh; màn tạm dừng chỉ có Tiếp tục. Không có nhạc nền. Lời chúc mặc định chung, không chữ ký, sửa tại [src/content.ts](src/content.ts). Thoại nằm ở [src/story/script.ts](src/story/script.ts).
 
 ## Chạy local
 
