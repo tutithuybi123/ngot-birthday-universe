@@ -104,6 +104,7 @@ Sửa tại `src/content.ts`, rồi chạy `npm run copy:export` để cập nh�
 - `gameCopy.actions.readLetter`: Đọc bức thư trong hộp
 - `gameCopy.actions.busy`: Các bạn đang chuẩn bị
 - `gameCopy.ui.mainLabel`: Chuyến đi của Ngọt
+- `gameCopy.ui.canvasLabel`: Thế giới của Ngọt và ba người bạn
 - `gameCopy.ui.worldLabel`: Thế giới phiêu lưu của ba người bạn
 - `gameCopy.ui.menuOpen`: Mở menu
 - `gameCopy.ui.dialogueLabel`: Hội thoại
@@ -146,11 +147,8 @@ Sửa tại `src/content.ts`, rồi chạy `npm run copy:export` để cập nh�
 - `gameCopy.animationText.celebrate`: Một điều ước nhỏ dành riêng cho Ngọt…
 - `gameCopy.animationText.openTin`: Hachiware mở hộp… bên trong còn một phong thư nhỏ.
 - `gameCopy.cutsceneCues.enter.depart.text`: Mây mở lối vào khu rừng…
-- `gameCopy.cutsceneCues.enter.depart.speaker`: hachiware
 - `gameCopy.cutsceneCues.enter.arrive.text`: Mình cùng đi nhé.
-- `gameCopy.cutsceneCues.enter.arrive.speaker`: hachiware
 - `gameCopy.cutsceneCues.placeLeaf.text`: Đang đặt lá…
-- `gameCopy.cutsceneCues.placeLeaf.speaker`: hachiware
 - `gameCopy.cutsceneCues.cross.text`: Từng bạn một, mình qua cầu nhé.
 - `gameCopy.cutsceneCues.cross.speaker`: hachiware
 - `gameCopy.cutsceneCues.dig.digging.text`: Nhẹ tay thôi, Usagi.

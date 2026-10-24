@@ -89,6 +89,7 @@ export const gameCopy = {
   },
   ui: {
     mainLabel: 'Chuyến đi của Ngọt',
+    canvasLabel: 'Thế giới của Ngọt và ba người bạn',
     worldLabel: 'Thế giới phiêu lưu của ba người bạn',
     menuOpen: 'Mở menu',
     dialogueLabel: 'Hội thoại',
@@ -131,10 +132,10 @@ export const gameCopy = {
   } satisfies Record<AnimationKind, string>,
   cutsceneCues: {
     enter: {
-      depart: { text: 'Mây mở lối vào khu rừng…', speaker: 'hachiware' },
-      arrive: { text: 'Mình cùng đi nhé.', speaker: 'hachiware' },
+      depart: { text: 'Mây mở lối vào khu rừng…', speaker: undefined },
+      arrive: { text: 'Mình cùng đi nhé.', speaker: undefined },
     },
-    placeLeaf: { text: 'Đang đặt lá…', speaker: 'hachiware' },
+    placeLeaf: { text: 'Đang đặt lá…', speaker: undefined },
     cross: { text: 'Từng bạn một, mình qua cầu nhé.', speaker: 'hachiware' },
     dig: {
       digging: { text: 'Nhẹ tay thôi, Usagi.', speaker: 'hachiware' },
@@ -180,3 +181,4 @@ export const birthdayContent = {
     'Sinh nhật vui vẻ nha Ngọt. Tối nay nếu em rảnh, mình gặp nhau nhé. Anh muốn ngồi cạnh em, nghe em kể chuyện rồi cùng em đón sinh nhật. Nhắn lại cho anh nha. Anh thương em nhiều.',
   ],
 };
+

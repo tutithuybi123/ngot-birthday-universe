@@ -20,7 +20,7 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
   renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';
-  renderer.domElement.setAttribute('aria-label','Thế giới của Ngọt và ba người bạn');container.append(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label',gameCopy.ui.canvasLabel);container.append(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-8,8,4.5,-4.5,0.1,120);
   camera.position.set(0,7.7,18);scene.add(camera);
   const woods=landscape(),space=orbit();scene.add(woods.root,space.root);
@@ -186,3 +186,4 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
   show('orbit');resize();renderer.setAnimationLoop(frame);
   return{update,resize,playToy,dispose(){alive=false;renderer.setAnimationLoop(null);renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('pointercancel',onCancel);renderer.domElement.removeEventListener('webglcontextlost',onLost);renderer.domElement.removeEventListener('webglcontextrestored',onRestored);cast.forEach(actor=>{(actor.sprite.material.map===actor.front?actor.back:actor.front).dispose();});disposeTree(scene);renderer.dispose();renderer.domElement.remove();}};
 }
+

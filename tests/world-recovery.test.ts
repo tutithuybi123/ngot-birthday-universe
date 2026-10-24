@@ -61,6 +61,7 @@ describe('world recovery orchestration',()=>{
     expect(frozen.map((position,i)=>position.distanceTo(pausedPoses[i]))).toEqual([0,0,0]);
     world.update({...state,paused:false});drive(160);
     expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues.length).toBeGreaterThan(0);expect(cues.every(cue=>cue.scene===state.scene)).toBe(true);
+    if(kind==='placeLeaf')expect(cues.every(cue=>cue.speaker===undefined)).toBe(true);
     drive(20);expect(actions).toHaveLength(1);world.dispose();
   });
   it('recovers travel at its masked destination without inventing an orbit departure',async()=>{
@@ -70,7 +71,7 @@ describe('world recovery orchestration',()=>{
     const renderer=runtime.renderers[0];let clock=performance.now();renderer.frame?.(clock+50);
     const roots=(renderer.scene as THREE.Scene).children.filter(object=>object instanceof THREE.Group);expect(roots[0].visible).toBe(true);expect(roots[1].visible).toBe(false);expect(actions).toHaveLength(0);
     world.update({...state,paused:false});for(let frame=0;frame<30;frame++){clock+=50;renderer.frame?.(clock);}
-    expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues.every(cue=>cue.scene==='cottage')).toBe(true);world.dispose();
+    expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues.length).toBeGreaterThan(0);expect(cues.every(cue=>cue.scene==='cottage'&&cue.speaker==='hachiware')).toBe(true);world.dispose();
   });
   it('keeps entry on orbit until its masked forest arrival',async()=>{
     const actions:GameAction[]=[],cues:WorldCue[]=[];
@@ -79,7 +80,7 @@ describe('world recovery orchestration',()=>{
     const renderer=runtime.renderers[0];let clock=performance.now();renderer.frame?.(clock+50);
     const roots=(renderer.scene as THREE.Scene).children.filter(object=>object instanceof THREE.Group);expect(roots[0].visible).toBe(false);expect(roots[1].visible).toBe(true);
     world.update({...state,paused:false});for(let frame=0;frame<45;frame++){clock+=50;renderer.frame?.(clock);}
-    expect(roots[0].visible).toBe(true);expect(roots[1].visible).toBe(false);expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues[0].scene).toBe('orbit');expect(cues.at(-1)?.scene).toBe('forest');world.dispose();
+    expect(roots[0].visible).toBe(true);expect(roots[1].visible).toBe(false);expect(actions).toEqual([{type:'animationDone',token:42}]);expect(cues.length).toBeGreaterThan(0);expect(cues.every(cue=>cue.speaker===undefined)).toBe(true);expect(cues[0].scene).toBe('orbit');expect(cues.at(-1)?.scene).toBe('forest');world.dispose();
   });
   it('keeps the actual picnic cloth behind characters, contact shadows and cake',async()=>{
     const world=await createWorld(new Container() as unknown as HTMLElement,()=>{});world.update({...createInitialState(),scene:'picnic',phase:'dialogue',cakeRevealed:true,picnicPrepared:true});
@@ -282,3 +283,4 @@ describe('world recovery orchestration',()=>{
   });
 
 });
+
