@@ -11,6 +11,8 @@ Phần chữ hiển thị trong lúc chơi được quản lý trong `src/conten
 
 Chạy `npm run copy:export` để tạo `docs/COPY-ALL.md`, bản chép đầy đủ theo từng đường dẫn nguồn và nhóm lời thoại. Sửa catalog trong `src/content.ts` rồi xuất lại; không sửa bản chép xuất tự động.
 
+`birthdayContent.paragraphs` là thư mời gặp tối nay trong game, không giới hạn 40 từ. `docs/LETTER.txt` là bản xuất của thư này. Lời chúc 40 từ để viết trên thiệp giấy nằm riêng ở `docs/CARD.txt`; sửa trực tiếp file đó, không ảnh hưởng game và không bị lệnh xuất ghi đè.
+
 Ba giọng cần giữ khác nhau: Chiikawa nói ngắn, hiền và hơi rụt rè; Hachiware thân thiện, dễ hiểu và gợi ý bước kế tiếp; Usagi chủ yếu dùng tiếng kêu ngắn như “Ura!” hoặc “Yaha!” rồi thể hiện bằng hành động. Lời thoại là tiếng Việt nói tự nhiên, không cần biến câu nào cũng thành thơ hay thêm dấu ba chấm.
 
 Khi sửa chữ, giữ nguyên các ID, số dòng và thứ tự hội thoại trong từng cảnh. Lưu trò chơi cất `scene` và `dialogueIndex`; đổi số dòng có thể khiến lượt chơi đang dở nhảy dòng hoặc bị bỏ checkpoint. Nếu cần thêm, xóa hoặc chuyển dòng, hãy cập nhật riêng cấu trúc checkpoint trước. Các cụm “có gì nhỉ?”, “Ura!” và “Yaha!!” hiện còn được dùng để chọn biến thể âm thanh, nên giữ chúng nguyên vị trí hoặc bổ sung khóa giọng tách biệt trước khi viết lại.

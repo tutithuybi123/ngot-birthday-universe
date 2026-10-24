@@ -4,7 +4,10 @@ Sửa tại `src/content.ts`, rồi chạy `npm run copy:export` để cập nh�
 
 - `birthdayContent.recipient`: Ngọt
 - `birthdayContent.title`: Gửi Ngọt,
-- `birthdayContent.paragraphs.0`: Sinh nhật vui vẻ nha Ngọt. Tối nay nếu em rảnh, mình gặp nhau nhé. Anh muốn ngồi cạnh em, nghe em kể chuyện rồi cùng em đón sinh nhật. Nhắn lại cho anh nha. Anh thương em nhiều.
+- `birthdayContent.paragraphs.0`: Ba bạn đã đưa em tới chiếc bánh rồi. Còn bức thư này là của anh.
+- `birthdayContent.paragraphs.1`: Chúc mừng sinh nhật Ngọt của anh. Anh mong chuyến đi nhỏ này đã làm em vui một chút. Cảm ơn em vì đã ở bên anh và cho anh được chia sẻ những chuyện nhỏ mỗi ngày.
+- `birthdayContent.paragraphs.2`: Tối nay, nếu em rảnh, mình gặp nhau nhé? Anh muốn ngồi cạnh em, nghe em kể hôm nay thế nào rồi chúc mừng sinh nhật em ngoài đời nữa. Em xem có tiện không rồi nhắn lại cho anh nha, để hai đứa cùng hẹn giờ.
+- `birthdayContent.paragraphs.3`: Thương Ngọt nhiều.
 - `gameCopy.characterNames.chiikawa`: Chiikawa
 - `gameCopy.characterNames.hachiware`: Hachiware
 - `gameCopy.characterNames.usagi`: Usagi
