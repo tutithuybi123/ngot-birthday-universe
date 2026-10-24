@@ -10,6 +10,7 @@ vi.mock('../src/world/index', () => ({ createWorld: vi.fn(async (_container, emi
 }) }));
 vi.mock('../src/platform/audio', () => ({ createAudio: () => ({ speak: runtime.speech, cancel: runtime.cancel, pause: runtime.pause, setEnabled: runtime.enabled, startMusic: runtime.startMusic, stopMusic: runtime.stopMusic, resume: runtime.resume, unlock: vi.fn(), dispose: vi.fn() }) }));
 import { mountApp } from '../src/app';
+import { gameCopy } from '../src/content';
 
 class Element extends EventTarget {
   textContent = ''; innerHTML = ''; hidden = false; disabled = false; open = false; checked = false; dataset: Record<string, string> = {}; tagName = 'DIV';
@@ -133,7 +134,7 @@ describe('shell world reaction integration', () => {
     expect(root.querySelector('.letter-dialog').open).toBe(false);
     runtime.callbacks[0].emit({ type: 'animationDone', token: opening.animation.token });
     now += 400;
-    expect(root.querySelector('.line').textContent).toContain('Có một bức thư');
+    expect(root.querySelector('.line').textContent).toBe(gameCopy.ui.letterReady);
     runtime.callbacks[0].emit({ type: 'letterRead' });
     expect(root.querySelector('.letter-dialog').open).toBe(true);
     expect(runtime.update).toHaveBeenLastCalledWith(expect.objectContaining({ letter: 'read', paused: true }));

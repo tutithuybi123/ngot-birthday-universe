@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { SceneId } from '../contracts';
+import { gameCopy } from '../content';
 import { card, ellipse, ink, shadow, texture } from './resources';
 import { bridgeSource,riverOutline } from './river';
 import { cake, cottage, leaf, shovel, star, tin } from './props';
@@ -130,7 +131,7 @@ export function landscape(): Landscape {
   const cloudMap=texture(c=>{for(const [x,y,r] of [[100,290,75],[190,230,100],[290,220,130],[390,290,100]])ellipse(c,x,y,r,r*0.7,'#fff9e8',false);});
   for(let i=0;i<4;i++){const cloud=card(cloudMap,6+i%2*2,3);cloud.position.set(-10+i*7,3.4+(i%2)*0.7,-8-i*0.3);meadow.add(cloud);}
   const keepsake=card(texture(c=>{c.fillStyle='#fff4d9';c.beginPath();c.roundRect(48,100,416,304,18);c.fill();c.stroke();c.beginPath();c.moveTo(52,109);c.lineTo(256,281);c.lineTo(461,109);c.moveTo(52,399);c.lineTo(208,255);c.moveTo(461,399);c.lineTo(305,255);c.stroke();ellipse(c,256,273,41,39,'#dca7aa');c.fillStyle='#fff3d5';c.beginPath();c.moveTo(256,295);c.bezierCurveTo(205,265,243,242,256,261);c.bezierCurveTo(270,242,306,265,256,295);c.fill();}),1.9,1.45);keepsake.name='birthday-letter';keepsake.position.set(6.8,2.05,0.12);keepsake.renderOrder=6;keepsake.userData.target='letter';features.keepsake=keepsake;root.add(keepsake);
-  const wish=card(texture(c=>{c.fillStyle='#fff1d4';c.beginPath();c.roundRect(25,100,460,300,25);c.fill();c.stroke();c.fillStyle='#6c8064';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText('Ngọt luôn vui nhé!',256,275);}),2.3,1.2);wish.name='leaf-wish';wish.position.set(-8.6,1.65,0.4);features.wish=wish;root.add(wish);
+  const wish=card(texture(c=>{c.fillStyle='#fff1d4';c.beginPath();c.roundRect(25,100,460,300,25);c.fill();c.stroke();c.fillStyle='#6c8064';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText(gameCopy.worldText.leafWish,256,275);}),2.3,1.2);wish.name='leaf-wish';wish.position.set(-8.6,1.65,0.4);features.wish=wish;root.add(wish);
   return {root,features,bridge,water,gift,cake:birthdayCake,shovel:spade,stars,toyLeaf,setScene(scene) {
     const picnic=scene==='picnic'||scene==='freeplay',plains=['meadow','cottage','dig','picnic','freeplay'].includes(scene);
     forestBackdrop.position.z=scene==='waterfall'?-8:0;forestBackdrop.children.forEach(tree=>{tree.renderOrder=scene==='waterfall'?-2:0;});

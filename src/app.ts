@@ -2,53 +2,46 @@ import type { CharacterId, GameAction, GameState, ToyId, World, WorldCue, WorldR
 import { createWorld } from './world/index';
 import { createGameController, createInitialState, validateWorldCue } from './story/progression';
 import { checkpointKey, decodeCheckpoint, encodeCheckpoint } from './story/checkpoint';
-import { characterNames, scripts } from './story/script';
-import { birthdayContent } from './content';
+import { birthdayContent, gameCopy } from './content';
 import { watchViewport } from './platform/viewport';
 import { createAudio } from './platform/audio';
+
+function escapeMarkup(value: string): string {
+  return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+}
 
 function restore() {
   try { return decodeCheckpoint(localStorage.getItem(checkpointKey)); } catch { return null; }
 }
 
 function keyboardAction(state: Readonly<GameState>): { label: string; action: GameAction } | null {
-  if (state.phase === 'dialogue') return { label: 'Đọc tiếp', action: { type: 'next' } };
+  const actions = gameCopy.actions;
+  if (state.phase === 'dialogue') return { label: actions.nextDialogue, action: { type: 'next' } };
   if (state.animation) return null;
   switch (state.scene) {
-    case 'orbit': return { label: 'Ghé thăm hành tinh', action: { type: 'primary' } };
-    case 'forest': case 'trail': case 'meadow': return { label: 'Đi tiếp cùng các bạn', action: { type: 'primary' } };
-    case 'waterfall': return state.leaf === 'shore' ? { label: 'Chọn chiếc lá', action: { type: 'leafSelect' } } : state.leaf === 'selected' ? { label: 'Đặt lá lên đá', action: { type: 'leafPlace' } } : { label: 'Bước qua cầu lá', action: { type: 'leafCross' } };
-    case 'cottage': return { label: 'Dùng xẻng đào gò đất', action: { type: 'digStart' } };
-    case 'dig': return state.cakeRevealed ? { label: 'Trải chiếc khăn picnic', action: { type: 'picnicStart' } } : { label: 'Dùng xẻng đào gò đất', action: { type: 'digStart' } };
-    case 'picnic': return !state.picnicPrepared ? { label: 'Trải chiếc khăn picnic', action: { type: 'picnicStart' } } : state.candleBlown ? { label: 'Ở lại chơi', action: { type: 'primary' } } : { label: 'Thổi ngọn nến trên bánh', action: { type: 'candleBlow' } };
-    case 'freeplay': return state.letter === 'hidden' ? { label: 'Mở chiếc hộp bánh', action: { type: 'tinOpen' } } : { label: 'Đọc bức thư trong hộp', action: { type: 'letterRead' } };
+    case 'orbit': return { label: actions.visit, action: { type: 'primary' } };
+    case 'forest': case 'trail': case 'meadow': return { label: actions.travel, action: { type: 'primary' } };
+    case 'waterfall': return state.leaf === 'shore' ? { label: actions.selectLeaf, action: { type: 'leafSelect' } } : state.leaf === 'selected' ? { label: actions.placeLeaf, action: { type: 'leafPlace' } } : { label: actions.crossLeaf, action: { type: 'leafCross' } };
+    case 'cottage': return { label: actions.dig, action: { type: 'digStart' } };
+    case 'dig': return state.cakeRevealed ? { label: actions.picnic, action: { type: 'picnicStart' } } : { label: actions.dig, action: { type: 'digStart' } };
+    case 'picnic': return !state.picnicPrepared ? { label: actions.picnic, action: { type: 'picnicStart' } } : state.candleBlown ? { label: actions.stayAndPlay, action: { type: 'primary' } } : { label: actions.candle, action: { type: 'candleBlow' } };
+    case 'freeplay': return state.letter === 'hidden' ? { label: actions.openTin, action: { type: 'tinOpen' } } : { label: actions.readLetter, action: { type: 'letterRead' } };
   }
 }
 
-const guidance: Record<GameState['scene'], string> = {
-  orbit: 'Một hành tinh nhỏ đang chờ Ngọt. Chạm để ghé chơi nhé.',
-  forest: 'Theo ba người bạn, mình cùng tới căn nhà bên kia rừng nhé.',
-  trail: 'Theo những vụn nhỏ về phía tiếng nước, cũng là lối tới căn nhà.',
-  waterfall: 'Ngọt chạm vào chiếc lá bên bờ để chọn nhé.',
-  meadow: 'Men theo lối nhỏ qua đồng cỏ để tới căn nhà nhé.',
-  cottage: 'Chiếc xẻng cạnh gò đất đã sẵn sàng. Ngọt chạm vào xẻng để cùng đào nhé.',
-  dig: 'Ngọt chạm vào chiếc xẻng để cùng xem bên dưới có gì nhé.',
-  picnic: 'Ngọt ước một điều rồi chạm vào ngọn nến trên bánh nhé.',
-  freeplay: 'Trong hộp còn gì kìa… Ngọt thử chạm vào hộp nhé?',
-};
-
 export function mountApp(root: HTMLElement) {
-  root.innerHTML = `<main class="game" aria-label="Chuyến đi của Ngọt">
-    <div id="world" class="world" role="img" aria-label="Thế giới phiêu lưu của ba người bạn"></div>
-    <header class="hud"><button class="menu-button quiet" aria-label="Mở menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
-    <section class="story-area" aria-label="Hội thoại"><div class="speech"><span class="speaker"></span><p class="line" aria-live="polite" aria-atomic="true"></p></div></section>
-    <nav class="keyboard-controls" aria-label="Tương tác trong cảnh"><button class="keyboard-action"></button><div class="keyboard-toys" hidden><button data-toy="chiikawa">Chiikawa</button><button data-toy="hachiware">Hachiware</button><button data-toy="usagi">Usagi</button><button data-toy="stars">Sao giấy</button><button data-toy="leaf">Lá nhỏ</button></div></nav>
-    <div class="loading-screen"><span class="loading-orbit" aria-hidden="true"></span><p role="status">Đang mở một thế giới nho nhỏ…</p></div>
-    <section class="fallback-screen" hidden><h1>Thế giới đang nghỉ một chút</h1><p class="error-copy">Chưa mở được khung cảnh. Ngọt thử mở lại nhé.</p><button class="retry primary">Thử mở lại</button></section>
-    <section class="portrait-screen" hidden><svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="21" y="12" width="23" height="40" rx="5"/><path d="M12 29a22 22 0 0 1 36-15m0-7v8h-8M52 35a22 22 0 0 1-36 15m0 7v-8h8"/></svg><h1>Xoay ngang để cùng đi nhé</h1><p>Chuyến đi vẫn chờ Ngọt ở đúng chỗ vừa dừng.</p></section>
-    <section class="resume-screen" hidden><h1>Mình đi tiếp nhé?</h1><p>Ba người bạn vẫn đang đợi Ngọt.</p><button class="resume primary">Tiếp tục</button></section>
-    <dialog class="menu-dialog"><h2>Một chút nghỉ chân</h2><button class="continue primary">Tiếp tục</button><button class="orbit">Quay lại từ hành tinh</button></dialog>
-    <dialog class="letter-dialog"><button class="close-letter quiet" aria-label="Đóng lời chúc">Đóng</button><article><h1></h1><div class="letter-copy"></div></article></dialog>
+  const ui = gameCopy.ui;
+  root.innerHTML = `<main class="game" aria-label="${escapeMarkup(ui.mainLabel)}">
+    <div id="world" class="world" role="img" aria-label="${escapeMarkup(ui.worldLabel)}"></div>
+    <header class="hud"><button class="menu-button quiet" aria-label="${escapeMarkup(ui.menuOpen)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
+    <section class="story-area" aria-label="${escapeMarkup(ui.dialogueLabel)}"><div class="speech"><span class="speaker"></span><p class="line" aria-live="polite" aria-atomic="true"></p></div></section>
+    <nav class="keyboard-controls" aria-label="${escapeMarkup(ui.interactionLabel)}"><button class="keyboard-action"></button><div class="keyboard-toys" hidden><button data-toy="chiikawa">${escapeMarkup(ui.toyButtons.chiikawa)}</button><button data-toy="hachiware">${escapeMarkup(ui.toyButtons.hachiware)}</button><button data-toy="usagi">${escapeMarkup(ui.toyButtons.usagi)}</button><button data-toy="stars">${escapeMarkup(ui.toyButtons.stars)}</button><button data-toy="leaf">${escapeMarkup(ui.toyButtons.leaf)}</button></div></nav>
+    <div class="loading-screen"><span class="loading-orbit" aria-hidden="true"></span><p role="status">${escapeMarkup(ui.loading)}</p></div>
+    <section class="fallback-screen" hidden><h1>${escapeMarkup(ui.fallbackTitle)}</h1><p class="error-copy">${escapeMarkup(ui.fallbackCopy)}</p><button class="retry primary">${escapeMarkup(ui.retry)}</button></section>
+    <section class="portrait-screen" hidden><svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="21" y="12" width="23" height="40" rx="5"/><path d="M12 29a22 22 0 0 1 36-15m0-7v8h-8M52 35a22 22 0 0 1-36 15m0 7v-8h8"/></svg><h1>${escapeMarkup(ui.portraitTitle)}</h1><p>${escapeMarkup(ui.portraitCopy)}</p></section>
+    <section class="resume-screen" hidden><h1>${escapeMarkup(ui.resumeTitle)}</h1><p>${escapeMarkup(ui.resumeCopy)}</p><button class="resume primary">${escapeMarkup(ui.resume)}</button></section>
+    <dialog class="menu-dialog"><h2>${escapeMarkup(ui.menuTitle)}</h2><button class="continue primary">${escapeMarkup(ui.menuContinue)}</button><button class="orbit">${escapeMarkup(ui.menuOrbit)}</button></dialog>
+    <dialog class="letter-dialog"><button class="close-letter quiet" aria-label="${escapeMarkup(ui.letterCloseLabel)}">${escapeMarkup(ui.letterClose)}</button><article><h1></h1><div class="letter-copy"></div></article></dialog>
   </main>`;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const initial = { ...(restore() ?? createInitialState()), sound: true, reducedMotion: false };
@@ -122,14 +115,14 @@ export function mountApp(root: HTMLElement) {
 
   function paintStory(state: Readonly<GameState>) {
     const cue = activeCue && validateWorldCue(state, activeCue);
-    const dialogue = state.phase === 'dialogue' ? scripts[state.scene][state.dialogueIndex] : undefined;
-    const animationText = state.animation?.kind === 'enter' ? 'Mây mở lối vào khu rừng…' : state.animation?.kind === 'placeLeaf' ? 'Các bạn đưa chiếc lá tới hai hòn đá. Chờ lá tựa vững nhé.' : state.animation?.kind === 'cross' ? 'Các bạn lần lượt bước lên cầu lá.' : state.animation?.kind === 'dig' ? 'Cả nhóm nhẹ nhàng gạt từng lớp đất.' : state.animation?.kind === 'preparePicnic' ? 'Các bạn mở khăn trên bãi cỏ, rồi nhẹ nhàng đặt bánh xuống.' : state.animation?.kind === 'celebrate' ? 'Một điều ước nhỏ dành riêng cho Ngọt…' : state.animation?.kind === 'openTin' ? 'Hachiware mở hộp… bên trong còn một phong thư nhỏ.' : state.animation ? 'Cả nhóm đang đi cùng nhau…' : undefined;
-    const leafText = state.scene === 'waterfall' && state.phase === 'ready' ? state.leaf === 'selected' ? 'Chạm lại chiếc lá nhé. Tụi mình sẽ đặt hai đầu lá lên đá.' : state.leaf === 'placed' ? 'Cầu lá đã vững rồi. Ngọt chạm vào lá để cùng bước qua nhé!' : undefined : undefined;
+    const dialogue = state.phase === 'dialogue' ? gameCopy.scenes[state.scene].dialogue[state.dialogueIndex] : undefined;
+    const animationText = state.animation ? gameCopy.animationText[state.animation.kind] : undefined;
+    const leafText = state.scene === 'waterfall' && state.phase === 'ready' ? state.leaf === 'selected' ? ui.leafSelected : state.leaf === 'placed' ? ui.leafPlaced : undefined : undefined;
     const reaction = state.scene === 'freeplay' && !state.animation ? activeReaction : null;
     const speaker: CharacterId | undefined = reaction?.speaker ?? cue?.speaker ?? dialogue?.speaker;
-    const letterText = state.scene === 'freeplay' && state.letter !== 'hidden' ? state.letter === 'revealed' ? 'Có một bức thư trong hộp! Ngọt chạm vào phong thư để mở nhé.' : 'Lời nhắn vẫn ở trong phong thư. Ngọt có thể đọc lại, hoặc ở đây chơi cùng tụi mình.' : undefined;
-    const text = reaction?.text ?? cue?.text ?? animationText ?? dialogue?.text ?? leafText ?? letterText ?? (state.scene === 'dig' && state.cakeRevealed ? 'Chiếc khăn gấp ở bên cạnh. Ngọt chạm vào khăn để cùng dọn tiệc nhé.' : state.scene === 'picnic' && !state.picnicPrepared ? 'Ngọt chạm vào chiếc khăn gấp để mở nó ra nhé.' : state.scene === 'picnic' && state.candleBlown ? 'Điều ước đã được gửi đi. Chúc mừng sinh nhật Ngọt!' : guidance[state.scene]);
-    get('.speaker').textContent = speaker ? characterNames[speaker] : state.scene === 'freeplay' ? 'Thật vui vì có Ngọt' : '';
+    const letterText = state.scene === 'freeplay' && state.letter !== 'hidden' ? state.letter === 'revealed' ? ui.letterReady : ui.letterRead : undefined;
+    const text = reaction?.text ?? cue?.text ?? animationText ?? dialogue?.text ?? leafText ?? letterText ?? (state.scene === 'dig' && state.cakeRevealed ? ui.digComplete : state.scene === 'picnic' && !state.picnicPrepared ? ui.picnicReady : state.scene === 'picnic' && state.candleBlown ? ui.birthdayComplete : gameCopy.guidance[state.scene]);
+    get('.speaker').textContent = speaker ? gameCopy.characterNames[speaker] : state.scene === 'freeplay' ? ui.speakerFallback : '';
     get('.line').textContent = text;
     const key = reaction ? `reaction:${reactionSequence}` : cue ? `cue:${cue.token}:${cue.text}` : dialogue ? `dialogue:${state.scene}:${state.dialogueIndex}:${dialogue.text}` : `silent:${state.scene}:${state.phase}:${state.animation?.token ?? ''}`;
     if (key !== spokenKey) {
@@ -167,7 +160,7 @@ export function mountApp(root: HTMLElement) {
     lastAnimation = state.animation?.token;
     root.dataset.scene = state.scene;
     paintStory(state);
-    actionButton.textContent = keyboardAction(state)?.label ?? 'Các bạn đang chuẩn bị';
+    actionButton.textContent = keyboardAction(state)?.label ?? gameCopy.actions.busy;
     actionButton.disabled = state.phase === 'animating' || state.paused || !loaded;
     get('.keyboard-toys').hidden = state.scene !== 'freeplay' || state.phase !== 'freeplay';
     world?.update(state);
@@ -261,7 +254,7 @@ export function mountApp(root: HTMLElement) {
   worldContainer.addEventListener('worldcontextlost', () => {
     loaded = false;
     suspend('context');
-    get('.error-copy').textContent = 'Khung cảnh vừa bị gián đoạn. Ngọt thử mở lại nhé, chuyến đi vẫn được giữ nguyên.';
+    get('.error-copy').textContent = ui.interruption;
     get('.fallback-screen').hidden = false;
     render(controller.getState());
   });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { AnimationKind, GameAction, GameState, SceneId, ToyId, World, WorldCue, WorldReaction } from '../contracts';
+import { gameCopy } from '../content';
 import { companions } from './characters';
 import { bridgeCenter,bridgeSource } from './river';
 import { landscape } from './landscape';
@@ -66,7 +67,7 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
     woods.features.landing.scale.setScalar(state.leaf==='selected'?1.08:1);
     if(beat?.kind==='placeLeaf'){
       const t=smooth(p);woods.bridge.position.set(lerp(bridgeSource.x,bridgeCenter.x,t),0.14+Math.sin(t*Math.PI)*0.12,lerp(bridgeSource.z,bridgeCenter.z,t));woods.bridge.rotation.z=lerp(-0.2,Math.PI/2,t);woods.bridge.scale.setScalar(lerp(1.04,1,t));
-      cue('placing-leaf','Đang đặt lá…');
+      const line=gameCopy.cutsceneCues.placeLeaf;cue('placing-leaf',line.text,line.speaker);
     }
     woods.gift.root.visible=revealed;woods.gift.root.position.set(picnic&&state.picnicPrepared?6.8:0,0,-0.7);woods.gift.root.scale.setScalar(1);
     const settledReveal=digReveal(1);
@@ -87,14 +88,14 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
     if(beat?.kind==='enter'||beat?.kind==='travel'){
       const departing=displayed===beat.from&&p<0.5;
       poses=(departing?beat.departure:poses).map((resting,i)=>{const sample=walkingPose(i,p,resting,departing);backViews[i]=sample.back;leans[i]=state?.reducedMotion?0:sample.lean;sample.position[1]+=state?.reducedMotion?0:sample.lift;return sample.position;});
-      cue(departing?'depart':'arrive',beat.kind==='enter'?'Mình ghé khu rừng nhé.':'Mình cùng đi nhé.',beat.kind==='enter'?undefined:'hachiware');
+      const line=beat.kind==='enter'?gameCopy.cutsceneCues.enter[departing?'depart':'arrive']:{text:gameCopy.cutsceneCues.enter.arrive.text,speaker:'hachiware' as const};cue(departing?'depart':'arrive',line.text,line.speaker);
       if(beat.from==='trail'&&departing){const nudge=between(p,0.08,0.3);woods.features.acorn.position.x=1.8+nudge*1.1;woods.features.acorn.rotation.z=-nudge*2;}
       const cover=p<0.38?0:p<0.49?between(p,0.38,0.49):p<0.6?1:1-between(p,0.6,0.73);curtain.visible=cover>0;curtainMaterial.opacity=cover;curtainMaterial.color.set(beat.from==='waterfall'?'#d7eee4':'#ffffff');
       if(beat.from==='orbit'&&displayed==='orbit')space.globe.scale.setScalar(1+between(p,0,0.46)*1.5);
     }
     if(beat?.kind==='cross'){
       poses=poses.map((_,i)=>{const sample=crossingPose(i,p);backViews[i]=sample.back;turnWidths[i]=sample.turnWidth;return[sample.position[0],sample.step*step,sample.position[2]];});
-      cue('crossing','Từng bạn một, mình qua cầu nhé.','hachiware');
+      const line=gameCopy.cutsceneCues.cross;cue('crossing',line.text,line.speaker);
     }
     if(beat?.kind==='dig'){
       const approach=between(p,0,0.15),digging=between(p,0.15,0.43),clean=between(p,0.58,0.73),withdraw=between(p,0.43,0.55),reveal=digReveal(p);
@@ -109,16 +110,16 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
       woods.cake.visible=reveal.cakeVisible;woods.cake.position.set(...reveal.cakePosition);woods.cake.scale.setScalar(reveal.cakeScale);woods.cake.children.forEach(child=>{child.renderOrder=reveal.cakeInFront?5:2;});
       woods.features.sparkles.visible=p>=0.78;
       if(!state.reducedMotion&&p>0.88)poses[2][1]=Math.sin(between(p,0.88,1)*Math.PI)*0.08;
-      if(p<0.58)cue('digging','Nhẹ tay thôi, Usagi.','hachiware');
-      else if(p<0.78)cue('cleaning','Để tớ phủi sạch…','chiikawa');
-      else cue('surprise','Bất ngờ chưa… một chiếc bánh dành cho Ngọt!','hachiware','birthday');
+      if(p<0.58){const line=gameCopy.cutsceneCues.dig.digging;cue('digging',line.text,line.speaker);}
+      else if(p<0.78){const line=gameCopy.cutsceneCues.dig.cleaning;cue('cleaning',line.text,line.speaker);}
+      else{const line=gameCopy.cutsceneCues.dig.surprise;cue('surprise',line.text,line.speaker,line.music);}
     }
     if(beat?.kind==='preparePicnic'){
       const preparation=picnicPreparation(p),carry=between(p,0.12,0.28);woods.features.folded.visible=p<0.3;woods.features.folded.position.set(lerp(-4.7,0,carry),0.65+Math.sin(carry*Math.PI)*0.4,lerp(0.6,0,carry));woods.features.folded.scale.setScalar(1-between(p,0.26,0.3)*0.7);woods.features.cloth.visible=p>=0.26;poses[0][0]=-1.9-between(p,0,0.12)*1.9*(1-between(p,0.12,0.32));woods.features.cloth.scale.set(...preparation.clothScale);woods.cake.visible=true;woods.cake.position.set(...preparation.cakePosition);woods.cake.scale.setScalar(preparation.cakeScale);if(candle)candle.visible=p>=0.88;
       const carryTin=between(p,0.18,0.53),returnFriend=between(p,0.6,0.85);woods.gift.root.position.x=6.8*carryTin;poses[1]=[1.8+6.8*carryTin*(1-returnFriend),0,lerp(0.6,-1.7,between(p,0,0.16))*(1-between(p,0.85,0.96))+0.6*between(p,0.85,0.96)];backViews[1]=p<0.85;poses[0][0]+=Math.sin(between(p,0.64,0.92)*Math.PI)*0.35;
       if(!state.reducedMotion){const walking=(p>0&&p<0.16)||(p>0.18&&p<0.53)||(p>0.6&&p<0.96),stride=Math.sin(p*Math.PI*22);if(walking){poses[1][1]=Math.abs(stride)*0.018;leans[1]=stride*0.016;}const clothWalk=p<0.32;if(clothWalk){const clothStride=Math.sin(p*Math.PI*20);poses[0][1]=Math.abs(clothStride)*0.018;leans[0]=clothStride*0.016;}}
       const close=between(p,0,0.35);woods.gift.lid.position.set(lerp(-2.4,0,close),lerp(0.16,1.32,close),lerp(-0.7,0.06,close));woods.gift.lid.renderOrder=close>0.8?4:0;
-      cue('preparing','Trải khăn ra, rồi đặt bánh thật ngay ngắn.','chiikawa');
+      const line=gameCopy.cutsceneCues.preparePicnic;cue('preparing',line.text,line.speaker);
     }
     if(beat?.kind==='celebrate'){
       if(flame){flame.visible=p<0.18;flame.scale.set(1+between(p,0,0.18)*0.35,1-between(p,0,0.18)*0.75,1);}
@@ -127,11 +128,11 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
       const lift=between(p,0.25,0.6);woods.stars.forEach((s,i)=>{const base=paperStarRest(i);s.position.set(base[0],base[1]+Math.sin(lift*Math.PI)*(0.65+i*0.08),base[2]);s.rotation.z=Math.sin(lift*Math.PI)*(i-2)*0.12;});
       woods.features.confetti.visible=p>=0.2&&p<0.99&&!state.reducedMotion;
       woods.features.confetti.children.forEach((bit,i)=>{const seed=(Math.sin((i+1)*12.9898)*43758.5453+50000)%1,variation=(Math.sin((i+1)*78.233)*19642.349+30000)%1,start=0.2+seed*0.18,end=0.82+variation*0.17,t=Math.max(0,Math.min(1,(p-start)/(end-start))),direction=i%2?-1:1;bit.visible=p>=start&&p<=end;bit.position.set(direction*(5.6+seed*0.45-Math.sin(t*Math.PI)*(4.9-variation*2.2)),3.5+seed*0.3+Math.sin(t*Math.PI)*(2.2+variation*0.8)-t*0.55,0.8+variation*0.6);bit.rotation.z=t*(i%2?8:-7)+i;const material=(bit as THREE.Mesh).material as THREE.MeshBasicMaterial;material.opacity=between(t,0,0.04)*(1-between(t,0.78,1));});
-      cue(p<0.25?'wish':'birthday',p<0.25?'Ngọt nhắm mắt ước một điều nhé…':'Chúc mừng sinh nhật Ngọt!','hachiware');
+      const key=p<0.25?'wish':'birthday',line=gameCopy.cutsceneCues.celebrate[key];cue(key,line.text,line.speaker);
     }
     if(beat?.kind==='openTin'){
       const opened=tinOpening(p);woods.gift.lid.position.set(...opened.lid);woods.gift.lid.renderOrder=p>0.15?0:4;woods.features.keepsake.visible=opened.visible;woods.features.keepsake.position.set(...opened.letter);woods.features.keepsake.scale.setScalar(opened.letterScale);
-      cue(p<0.42?'open-tin':'found-letter',p<0.42?'Trong hộp còn gì kìa…':'Một bức thư! Ngọt mở ra xem nhé.','hachiware');
+      const key=p<0.42?'opening':'letter',line=gameCopy.cutsceneCues.openTin[key];cue(key==='opening'?'open-tin':'found-letter',line.text,line.speaker);
     }
     toys.forEach((time,toy)=>{
       const t=Math.min(time/(state?.reducedMotion?1.5:3.6),1),e=Math.sin(t*Math.PI),motion=state?.reducedMotion?0.2:1,i=cast.findIndex(actor=>actor.id===toy);
@@ -149,8 +150,7 @@ export async function createWorld(container:HTMLElement,emit:(action:GameAction)
     if(state?.scene!=='freeplay'||state.paused||[...toys.values()].some(time=>time<(state?.reducedMotion?1.5:3.6)))return;
     if(toy==='tin'){const action=objectAction(state,'tin')??objectAction(state,'letter');if(action)emit(action);return;}
     toys.clear();toys.set(toy,0);
-    const reactions:Record<ToyId,WorldReaction>={chiikawa:{toy,text:'Tớ cất khoảnh khắc này vào tim nhé.',speaker:'chiikawa'},hachiware:{toy,text:'Lần sau mình lại cùng nhau đi chơi nhé!',speaker:'hachiware'},usagi:{toy,text:'Ura! Một cú nhảy dành riêng cho Ngọt!',speaker:'usagi'},stars:{toy,text:'Năm ngôi sao ghép thành chiếc bánh kỷ niệm của Ngọt.',speaker:'hachiware'},leaf:{toy,text:'Chiếc lá nâng lời chúc: Ngọt luôn vui nhé!',speaker:'chiikawa'},tin:{toy,text:'Trong hộp còn một lời nhắn: Cảm ơn Ngọt đã đến!',speaker:'hachiware'}};
-    react(reactions[toy]);renderPose();
+    const line=gameCopy.toyReactions[toy];const reaction:WorldReaction={toy,text:line.text,speaker:line.speaker};react(reaction);renderPose();
   }
   function onDown(event:PointerEvent):void{if(event.isPrimary===false||(event.button!==undefined&&event.button!==0))return;down={x:event.clientX,y:event.clientY,pointerId:event.pointerId};}
   function onCancel():void{down=null;}
